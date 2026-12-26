@@ -58,7 +58,7 @@
     if (d && !d.open) {
       const sx = window.scrollX, sy = window.scrollY;
       d.showModal();
-      if (state.lang !== "vi" && typeof applyLangToDom === "function") applyLangToDom();
+      if (window.VSSI18n?.getLang() === "en" && typeof applyLangToDom === "function") applyLangToDom();
       window.scrollTo({ left: sx, top: sy, behavior: "instant" });
       requestAnimationFrame(() => window.scrollTo({ left: sx, top: sy, behavior: "instant" }));
     }
@@ -2048,9 +2048,12 @@
   document.getElementById("btnZaloOa")?.addEventListener("click", () => openDialog("zaloDialog"));
 
   // Auto-open Member Invite Popup after 16 seconds on page load/refresh (if not logged in)
-  setTimeout(() => {
+  function tryOpenWelcomePromo() {
     if (state.user) return;
-    if (document.querySelector("dialog[open]")) return;
+    if (document.querySelector("dialog[open]")) {
+      setTimeout(tryOpenWelcomePromo, 4000);
+      return;
+    }
     const tops = PRODUCTS.filter(p => p.group === "ao");
     const pick = (tops.length ? tops : PRODUCTS)[Math.floor(Math.random() * (tops.length || PRODUCTS.length))];
     const img = pick?.colors?.[0]?.images?.[0] || "";
@@ -2074,7 +2077,8 @@
       openDialog("authDialog");
     });
     openDialog("welcomePromoDialog");
-  }, 16000);
+  }
+  setTimeout(tryOpenWelcomePromo, 16000);
 
   // Smart direct-typing DOB auto-validation (dd: 01–31, mm: 01–12, yyyy: 4 digits, NO native calendar popup!)
   const regDob = document.getElementById("regDob");
@@ -2407,7 +2411,7 @@
     const inp = document.getElementById("searchInput");
     inp.value = "";
     document.getElementById("searchResultsWrap").innerHTML = "";
-    setTimeout(() => inp.focus(), 60);
+    try { inp.focus({ preventScroll: true }); } catch { inp.focus(); }
   }
   function renderSearch(q) {
     const k = q.trim().toLowerCase();
@@ -2452,25 +2456,25 @@
     });
   });
 
-  // Language switcher: TIẾNG VIỆT / ENGLISH with persistent active underline
+  // Language switcher: VI / EN in-place without page jump or closing menu
   function applyLangToDom() {
     window.VSSI18n?.apply(document.body);
   }
   function switchLanguage(next) {
     if (window.VSSI18n?.getLang() === next) return;
+    const sx = window.scrollX, sy = window.scrollY;
     window.VSSI18n?.setLang(next);
     sessionStorage.removeItem("vss_chat_session_v1");
-    if (next === "vi") {
-      location.reload();
-    } else {
-      route();
-      renderChatHome();
-      applyLangToDom();
-      toast("Switched to English (Prices remain in VND)");
-    }
+    renderChatHome();
+    applyLangToDom();
+    window.scrollTo({ left: sx, top: sy, behavior: "instant" });
+    requestAnimationFrame(() => window.scrollTo({ left: sx, top: sy, behavior: "instant" }));
+    toast(next === "en" ? "Switched to English (Prices remain in VND)" : "Đã chuyển sang Tiếng Việt");
   }
   document.getElementById("btnLangVi")?.addEventListener("click", () => switchLanguage("vi"));
   document.getElementById("btnLangEn")?.addEventListener("click", () => switchLanguage("en"));
+  document.getElementById("btnLangViMob")?.addEventListener("click", () => switchLanguage("vi"));
+  document.getElementById("btnLangEnMob")?.addEventListener("click", () => switchLanguage("en"));
 
   // Custom SS Quick Chat with Session-Persistent Support Chatbot
   const chatPanel = document.getElementById("chatPanel");
@@ -2941,22 +2945,22 @@
   }
 
   renderChatHome();
-  // Draggable floating SS button (resets to default position on page reload)
+  // Draggable floating 3-button stack across entire screen on PC & Mobile
   const fabStack = document.querySelector(".fab-stack");
   const btnChatToggle = document.getElementById("btnChatToggle");
-  let fabDrag = { active: false, moved: false, startX: 0, startY: 0, origLeft: 0, origTop: 0 };
+  let fabDrag = { active: false, moved: false, suppressClick: false, startX: 0, startY: 0, origLeft: 0, origTop: 0 };
   function onFabDown(e) {
     const pt = e.touches ? e.touches[0] : e;
     const rect = fabStack.getBoundingClientRect();
-    fabDrag = { active: true, moved: false, startX: pt.clientX, startY: pt.clientY, origLeft: rect.left, origTop: rect.top };
-    btnChatToggle.classList.add("is-dragging");
+    fabDrag = { active: true, moved: false, suppressClick: false, startX: pt.clientX, startY: pt.clientY, origLeft: rect.left, origTop: rect.top };
+    fabStack.querySelectorAll(".fab-btn").forEach(b => b.classList.add("is-dragging"));
   }
   function onFabMove(e) {
     if (!fabDrag.active) return;
     const pt = e.touches ? e.touches[0] : e;
     const dx = pt.clientX - fabDrag.startX;
     const dy = pt.clientY - fabDrag.startY;
-    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) fabDrag.moved = true;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) fabDrag.moved = true;
     if (!fabDrag.moved) return;
     if (e.cancelable) e.preventDefault();
     const w = fabStack.offsetWidth;
@@ -2971,16 +2975,28 @@
   function onFabUp() {
     if (!fabDrag.active) return;
     fabDrag.active = false;
-    btnChatToggle.classList.remove("is-dragging");
+    if (fabDrag.moved) {
+      fabDrag.suppressClick = true;
+      setTimeout(() => { fabDrag.suppressClick = false; }, 120);
+    }
+    fabDrag.moved = false;
+    fabStack.querySelectorAll(".fab-btn").forEach(b => b.classList.remove("is-dragging"));
   }
-  btnChatToggle.addEventListener("mousedown", onFabDown);
-  btnChatToggle.addEventListener("touchstart", onFabDown, { passive: true });
+  fabStack.addEventListener("mousedown", onFabDown);
+  fabStack.addEventListener("touchstart", onFabDown, { passive: true });
+  fabStack.addEventListener("click", e => {
+    if (fabDrag.suppressClick) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      fabDrag.suppressClick = false;
+    }
+  }, true);
   window.addEventListener("mousemove", onFabMove);
   window.addEventListener("touchmove", onFabMove, { passive: false });
   window.addEventListener("mouseup", onFabUp);
   window.addEventListener("touchend", onFabUp);
+  window.addEventListener("touchcancel", onFabUp);
   btnChatToggle.addEventListener("click", () => {
-    if (fabDrag.moved) { fabDrag.moved = false; return; }
     chatPanel.classList.toggle("hidden");
   });
   document.getElementById("btnChatClose").addEventListener("click", () => chatPanel.classList.add("hidden"));

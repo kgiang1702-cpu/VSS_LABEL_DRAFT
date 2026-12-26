@@ -501,25 +501,45 @@ window.VSSI18n = (() => {
     return out === trimmed ? raw : raw.replace(trimmed, out);
   }
 
+  const ORIG_TEXT = new WeakMap();
+  const ORIG_PH = new WeakMap();
   let translating = false;
   function apply(root = document.body) {
     const lang = getLang();
     document.getElementById("btnLangVi")?.classList.toggle("active", lang === "vi");
     document.getElementById("btnLangEn")?.classList.toggle("active", lang === "en");
-    if (lang !== "en" || translating || !root) return;
+    document.getElementById("btnLangViMob")?.classList.toggle("active", lang === "vi");
+    document.getElementById("btnLangEnMob")?.classList.toggle("active", lang === "en");
+    if (translating || !root) return;
     translating = true;
     try {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
       let node;
       while ((node = walker.nextNode())) {
         const p = node.parentElement;
-        if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.closest(".lang-switch")) continue;
-        const next = translateText(node.nodeValue);
-        if (next !== node.nodeValue) node.nodeValue = next;
+        if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.closest(".lang-switch") || p.closest(".mobile-lang-bar")) continue;
+        if (lang === "en") {
+          const base = ORIG_TEXT.has(node) ? ORIG_TEXT.get(node) : node.nodeValue;
+          const next = translateText(base);
+          if (next !== base) {
+            if (!ORIG_TEXT.has(node)) ORIG_TEXT.set(node, base);
+            if (node.nodeValue !== next) node.nodeValue = next;
+          }
+        } else if (ORIG_TEXT.has(node)) {
+          const orig = ORIG_TEXT.get(node);
+          if (node.nodeValue !== orig) node.nodeValue = orig;
+        }
       }
       root.querySelectorAll?.("input[placeholder], textarea[placeholder]").forEach(el => {
-        const ph = el.getAttribute("placeholder");
-        if (PLACEHOLDERS[ph]) el.setAttribute("placeholder", PLACEHOLDERS[ph]);
+        if (lang === "en") {
+          const base = ORIG_PH.has(el) ? ORIG_PH.get(el) : el.getAttribute("placeholder");
+          if (PLACEHOLDERS[base]) {
+            if (!ORIG_PH.has(el)) ORIG_PH.set(el, base);
+            el.setAttribute("placeholder", PLACEHOLDERS[base]);
+          }
+        } else if (ORIG_PH.has(el)) {
+          el.setAttribute("placeholder", ORIG_PH.get(el));
+        }
       });
     } finally {
       translating = false;

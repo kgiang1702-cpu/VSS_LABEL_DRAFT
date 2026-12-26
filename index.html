@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/brand/favicon.png">
   <link rel="preload" href="assets/fonts/Neue-Einstellung-Regular.otf" as="font" type="font/otf" crossorigin>
   <link rel="preload" href="assets/fonts/Neue-Einstellung-Semi-Bold.otf" as="font" type="font/otf" crossorigin>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=4.3">
 </head>
 <body>
   <!-- Sticky Top Header (exact match to CODE WEB PDF.pdf PC & Mobile) -->
@@ -230,71 +230,7 @@
     <div class="drawer-foot">
       <a href="#/cart" class="size-guide-link mobile-only" id="btnViewFullCart" style="justify-content:center;margin:2px 0 4px">Xem chi tiết giỏ hàng</a>
       <button class="btn-dark btn-full tabular" id="btnGoCheckout">THANH TOÁN | 0đ</button>
-      <!-- Forgot Password Form -->
-      <form id="forgotForm" class="hidden">
-        <p style="font-size:13.5px;color:var(--vss-muted);margin:0 0 14px;line-height:1.55">Nhập email đã đăng ký tài khoản VSS LABEL. Chúng tôi sẽ gửi liên kết đặt lại mật khẩu vào hộp thư của bạn.</p>
-        <div class="field"><input id="forgotEmail" type="email" required placeholder="Nhập Email của bạn"></div>
-        <p class="pdp-error" id="forgotMsg" role="status"></p>
-        <button type="submit" class="btn-primary btn-full">GỬI EMAIL KHÔI PHỤC</button>
-        <p style="text-align:center;margin-top:12px;font-size:12.5px">
-          <button type="button" id="btnBackLogin" style="text-decoration:underline;color:var(--vss-muted)">← Quay lại đăng nhập</button>
-        </p>
-      </form>
     </div>
-  </dialog>
-
-  <!-- Zalo OA Modal (Cemmery-inspired clean OA card) -->
-  <dialog id="zaloDialog" class="modal-center modal-wide" aria-label="Zalo OA VSS LABEL">
-    <div class="drawer-head">
-      <h2>ZALO OA — VSS LABEL</h2>
-      <button class="drawer-close" data-close="zaloDialog" aria-label="Đóng">×</button>
-    </div>
-    <div class="modal-pad">
-      <div class="zalo-oa-grid">
-        <div>
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-            <img src="assets/brand/ss-wine.png" alt="VSS LABEL" style="height:36px;width:auto">
-            <div>
-              <div style="font-size:18px;font-weight:700">VSS LABEL <span style="color:#F59E0B;font-size:15px">✓</span></div>
-              <div style="font-size:13px;color:var(--vss-muted)">Thời trang &amp; May mặc</div>
-            </div>
-          </div>
-          <a href="https://zalo.me/0703030331" target="_blank" rel="noopener" class="btn-zalo-msg">Nhắn tin Zalo ngay</a>
-          <h4 style="font-size:14px;margin:18px 0 6px">Thông tin chi tiết</h4>
-          <p style="font-size:13.5px;color:var(--vss-muted);line-height:1.65;margin:0">
-            VSS LABEL mang đến những thiết kế thời trang nữ tối giản, tinh tế và dễ ứng dụng. Nhắn tin qua Zalo OA để được tư vấn chọn size theo số đo, kiểm tra tình trạng đơn hàng và nhận thông báo ưu đãi mới nhất.
-          </p>
-        </div>
-        <div style="text-align:center">
-          <div style="display:inline-block;padding:12px;border:1px solid var(--vss-border);border-radius:12px;background:#FFF">
-            <svg width="160" height="160" viewBox="0 0 160 160" aria-label="QR Zalo OA VSS LABEL">
-              <rect width="160" height="160" fill="#FFF"/>
-              <rect x="10" y="10" width="38" height="38" rx="6" fill="none" stroke="#111" stroke-width="6"/><rect x="21" y="21" width="16" height="16" rx="2" fill="#111"/>
-              <rect x="112" y="10" width="38" height="38" rx="6" fill="none" stroke="#111" stroke-width="6"/><rect x="123" y="21" width="16" height="16" rx="2" fill="#111"/>
-              <rect x="10" y="112" width="38" height="38" rx="6" fill="none" stroke="#111" stroke-width="6"/><rect x="21" y="123" width="16" height="16" rx="2" fill="#111"/>
-              <g fill="#111"><circle cx="66" cy="18" r="4"/><circle cx="78" cy="18" r="4"/><circle cx="94" cy="22" r="4"/><circle cx="66" cy="34" r="4"/><circle cx="86" cy="38" r="4"/><circle cx="20" cy="68" r="4"/><circle cx="36" cy="72" r="4"/><circle cx="26" cy="88" r="4"/><circle cx="128" cy="68" r="4"/><circle cx="142" cy="78" r="4"/><circle cx="122" cy="92" r="4"/><circle cx="68" cy="126" r="4"/><circle cx="88" cy="120" r="4"/><circle cx="106" cy="134" r="4"/><circle cx="126" cy="124" r="4"/><circle cx="140" cy="140" r="4"/><circle cx="74" cy="142" r="4"/></g>
-              <circle cx="80" cy="80" r="22" fill="#111"/><text x="80" y="85" text-anchor="middle" fill="#FFF" font-size="14" font-weight="700" font-family="sans-serif">Zalo</text>
-            </svg>
-          </div>
-          <p style="font-size:12px;color:var(--vss-muted);margin:10px 0 0">Mở Zalo, bấm quét QR để nhắn tin với VSS LABEL trên điện thoại</p>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- Quick Policy Modal (Shipping + Returns combined, opened from VSS LABEL CARE) -->
-  <dialog id="policyQuickDialog" class="modal-center modal-wide" aria-label="Chính sách giao hàng và đổi trả">
-    <div class="drawer-head">
-      <h2 id="policyQuickTitle">CHÍNH SÁCH GIAO HÀNG &amp; ĐỔI TRẢ</h2>
-      <button class="drawer-close" data-close="policyQuickDialog" aria-label="Đóng">×</button>
-    </div>
-    <div class="modal-pad" id="policyQuickBody"></div>
-  </dialog>
-
-  <!-- Welcome Member Invite Popup (auto-opens after 16s if not signed in) -->
-  <dialog id="welcomePromoDialog" class="modal-center modal-promo" aria-label="Đăng ký thành viên VSS LABEL">
-    <button type="button" class="promo-close-lg" data-close="welcomePromoDialog" aria-label="Đóng">×</button>
-    <div class="promo-grid" id="welcomePromoBody"></div>
   </dialog>
 
   <!-- Mobile Navigation Drawer (p32) -->
@@ -303,9 +239,9 @@
       <div style="display:flex;align-items:center;gap:10px">
         <h2>VSS LABEL</h2>
         <div class="mobile-lang-bar" role="group" aria-label="Language switcher">
-          <button class="lang-opt active" id="btnLangViMob" type="button" onclick="document.getElementById('btnLangVi')?.click()">VI</button>
+          <button class="lang-opt active" id="btnLangViMob" type="button">VI</button>
           <span class="nav-sep" style="opacity:.35">/</span>
-          <button class="lang-opt" id="btnLangEnMob" type="button" onclick="document.getElementById('btnLangEn')?.click()">EN</button>
+          <button class="lang-opt" id="btnLangEnMob" type="button">EN</button>
         </div>
       </div>
       <button class="drawer-close" data-close="mobileNavDialog" aria-label="Đóng">×</button>
@@ -349,72 +285,6 @@
         </div>
       </div>
     </div>
-  </dialog>
-      <!-- Forgot Password Form -->
-      <form id="forgotForm" class="hidden">
-        <p style="font-size:13.5px;color:var(--vss-muted);margin:0 0 14px;line-height:1.55">Nhập email đã đăng ký tài khoản VSS LABEL. Chúng tôi sẽ gửi liên kết đặt lại mật khẩu vào hộp thư của bạn.</p>
-        <div class="field"><input id="forgotEmail" type="email" required placeholder="Nhập Email của bạn"></div>
-        <p class="pdp-error" id="forgotMsg" role="status"></p>
-        <button type="submit" class="btn-primary btn-full">GỬI EMAIL KHÔI PHỤC</button>
-        <p style="text-align:center;margin-top:12px;font-size:12.5px">
-          <button type="button" id="btnBackLogin" style="text-decoration:underline;color:var(--vss-muted)">← Quay lại đăng nhập</button>
-        </p>
-      </form>
-    </div>
-  </dialog>
-
-  <!-- Zalo OA Modal (Cemmery-inspired clean OA card) -->
-  <dialog id="zaloDialog" class="modal-center modal-wide" aria-label="Zalo OA VSS LABEL">
-    <div class="drawer-head">
-      <h2>ZALO OA — VSS LABEL</h2>
-      <button class="drawer-close" data-close="zaloDialog" aria-label="Đóng">×</button>
-    </div>
-    <div class="modal-pad">
-      <div class="zalo-oa-grid">
-        <div>
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-            <img src="assets/brand/ss-wine.png" alt="VSS LABEL" style="height:36px;width:auto">
-            <div>
-              <div style="font-size:18px;font-weight:700">VSS LABEL <span style="color:#F59E0B;font-size:15px">✓</span></div>
-              <div style="font-size:13px;color:var(--vss-muted)">Thời trang &amp; May mặc</div>
-            </div>
-          </div>
-          <a href="https://zalo.me/0703030331" target="_blank" rel="noopener" class="btn-zalo-msg">Nhắn tin Zalo ngay</a>
-          <h4 style="font-size:14px;margin:18px 0 6px">Thông tin chi tiết</h4>
-          <p style="font-size:13.5px;color:var(--vss-muted);line-height:1.65;margin:0">
-            VSS LABEL mang đến những thiết kế thời trang nữ tối giản, tinh tế và dễ ứng dụng. Nhắn tin qua Zalo OA để được tư vấn chọn size theo số đo, kiểm tra tình trạng đơn hàng và nhận thông báo ưu đãi mới nhất.
-          </p>
-        </div>
-        <div style="text-align:center">
-          <div style="display:inline-block;padding:12px;border:1px solid var(--vss-border);border-radius:12px;background:#FFF">
-            <svg width="160" height="160" viewBox="0 0 160 160" aria-label="QR Zalo OA VSS LABEL">
-              <rect width="160" height="160" fill="#FFF"/>
-              <rect x="10" y="10" width="38" height="38" rx="6" fill="none" stroke="#111" stroke-width="6"/><rect x="21" y="21" width="16" height="16" rx="2" fill="#111"/>
-              <rect x="112" y="10" width="38" height="38" rx="6" fill="none" stroke="#111" stroke-width="6"/><rect x="123" y="21" width="16" height="16" rx="2" fill="#111"/>
-              <rect x="10" y="112" width="38" height="38" rx="6" fill="none" stroke="#111" stroke-width="6"/><rect x="21" y="123" width="16" height="16" rx="2" fill="#111"/>
-              <g fill="#111"><circle cx="66" cy="18" r="4"/><circle cx="78" cy="18" r="4"/><circle cx="94" cy="22" r="4"/><circle cx="66" cy="34" r="4"/><circle cx="86" cy="38" r="4"/><circle cx="20" cy="68" r="4"/><circle cx="36" cy="72" r="4"/><circle cx="26" cy="88" r="4"/><circle cx="128" cy="68" r="4"/><circle cx="142" cy="78" r="4"/><circle cx="122" cy="92" r="4"/><circle cx="68" cy="126" r="4"/><circle cx="88" cy="120" r="4"/><circle cx="106" cy="134" r="4"/><circle cx="126" cy="124" r="4"/><circle cx="140" cy="140" r="4"/><circle cx="74" cy="142" r="4"/></g>
-              <circle cx="80" cy="80" r="22" fill="#111"/><text x="80" y="85" text-anchor="middle" fill="#FFF" font-size="14" font-weight="700" font-family="sans-serif">Zalo</text>
-            </svg>
-          </div>
-          <p style="font-size:12px;color:var(--vss-muted);margin:10px 0 0">Mở Zalo, bấm quét QR để nhắn tin với VSS LABEL trên điện thoại</p>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- Quick Policy Modal (Shipping + Returns combined, opened from VSS LABEL CARE) -->
-  <dialog id="policyQuickDialog" class="modal-center modal-wide" aria-label="Chính sách giao hàng và đổi trả">
-    <div class="drawer-head">
-      <h2 id="policyQuickTitle">CHÍNH SÁCH GIAO HÀNG &amp; ĐỔI TRẢ</h2>
-      <button class="drawer-close" data-close="policyQuickDialog" aria-label="Đóng">×</button>
-    </div>
-    <div class="modal-pad" id="policyQuickBody"></div>
-  </dialog>
-
-  <!-- Welcome Member Invite Popup (auto-opens after 16s if not signed in) -->
-  <dialog id="welcomePromoDialog" class="modal-center modal-promo" aria-label="Đăng ký thành viên VSS LABEL">
-    <button type="button" class="promo-close-lg" data-close="welcomePromoDialog" aria-label="Đóng">×</button>
-    <div class="promo-grid" id="welcomePromoBody"></div>
   </dialog>
 
   <!-- Auth Modal (Login / Register with exact dd/mm/yyyy text input rule — p17-p18, p37-p38) -->
@@ -551,11 +421,11 @@
 
   <!-- Search Overlay (White bar flush over the black header; results expand only when typing) -->
   <dialog id="searchDialog" class="modal-top" aria-label="Tìm kiếm sản phẩm">
-    <div class="search-bar-strip">
+    <form class="search-bar-strip" role="search" action="javascript:void(0)" autocomplete="off" onsubmit="return false">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="searchInput" type="search" placeholder="Tìm theo tên sản phẩm, SKU (VD: ATD04, ACL02, Nova, Sandy)..." style="flex:1;border:none;outline:none;font-size:15px;background:transparent">
-      <button class="drawer-close" data-close="searchDialog" aria-label="Đóng">×</button>
-    </div>
+      <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Tìm theo tên sản phẩm, SKU (VD: ATD04, ACL02, Nova, Sandy)..." style="flex:1;border:none;outline:none;font-size:16px;background:transparent">
+      <button type="button" class="drawer-close" data-close="searchDialog" aria-label="Đóng">×</button>
+    </form>
     <div class="search-results-wrap" id="searchResultsWrap"></div>
   </dialog>
 
@@ -603,7 +473,7 @@
   <script src="js/haravan-sync.js?v=4.2"></script>
   <script src="js/data.js?v=4.2"></script>
   <script src="js/jobs.js?v=4.2"></script>
-  <script src="js/i18n.js?v=4.2"></script>
-  <script src="js/app.js?v=4.2"></script>
+  <script src="js/i18n.js?v=4.3"></script>
+  <script src="js/app.js?v=4.3"></script>
 </body>
 </html>
