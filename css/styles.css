@@ -2484,6 +2484,32 @@ dialog.modal-top {
   color: var(--vss-ink);
   text-align: left;
 }
+
+/* Topbar smaller font & thinner heart icon */
+.header-nav .nav-link, .header-right .lang-switch .lang-opt { font-size: 11px; }
+.card-wish svg { width: 15px; height: 15px; stroke-width: 1.4; }
+
+/* Mini-cart toast positioned below announcement bar on the right */
+.mini-cart-toast {
+  top: calc(var(--header-h) + 34px) !important;
+  right: 14px !important;
+  left: auto !important;
+  bottom: auto !important;
+}
+
+/* Earlier mobile switch (<=1024px): mobile header + 3-column product grid */
+@media (max-width: 1024px) {
+  .desktop-only { display: none !important; }
+  .mobile-only { display: inline-flex; }
+  .header-logo.logo-deferred { opacity: 1; pointer-events: auto; transform: none; }
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .floating-stack { bottom: 76px !important; }
+}
+
+/* Narrow mobile (<=768px): 2-column product grid */
+@media (max-width: 768px) {
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+}
 .story-bar-fill {
   display: block;
   width: 0%;

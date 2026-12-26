@@ -282,7 +282,7 @@
               // Finished full cycle -> stop & return to initial image #1
               stopStory();
             }
-          }, 1800);
+          }, 1650);
         }
         showStep();
       });
@@ -304,7 +304,7 @@
             idx++;
             if (idx < imgs.length) showTouchStep();
             else stopStory();
-          }, 1800);
+          }, 1650);
         }
         showTouchStep();
       }, { passive: true });
