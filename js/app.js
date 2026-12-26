@@ -148,6 +148,15 @@
             <img class="main-img ${hoverImg ? "has-hover" : ""}" src="${esc(mainImg)}" alt="${esc(p.name)} - ${esc(col.name)}" loading="lazy">
             ${hoverImg ? `<img class="hover-img" src="${esc(hoverImg)}" alt="" loading="lazy">` : ""}
           </a>
+          <button type="button" class="card-mobile-bag-btn ${colSoldOut ? "btn-oos-disabled" : ""}" data-mobile-bag-toggle="${esc(p.sku)}" ${colSoldOut ? "disabled" : ""} aria-label="Chọn size thêm vào giỏ">
+            <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          </button>
+          <div class="card-quick-add-bar" aria-label="Thêm nhanh theo size">
+            ${p.sizes.map(sz => {
+              const oos = !isVariantAvailable(p, col.name, sz);
+              return `<button type="button" class="quick-size-pill ${oos ? "is-oos" : ""}" data-quick-size-add="${esc(p.sku)}:${esc(sz)}" ${oos ? 'disabled title="Hết hàng"' : `title="Thêm size ${esc(sz)} vào giỏ"`}>${esc(sz)}</button>`;
+            }).join("")}
+          </div>
         </div>
         <div class="card-swatch-row">
           <div class="swatch-list" role="group" aria-label="Chọn màu">
@@ -295,6 +304,28 @@
         const p = getProduct(btn.dataset.quickAdd);
         const sel = getCardSel(p);
         addToCart(p, sel.colorIdx, sel.size, 1);
+      });
+    });
+
+    root.querySelectorAll("[data-quick-size-add]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const [sku, sz] = btn.dataset.quickSizeAdd.split(":");
+        const p = getProduct(sku);
+        if (!p) return;
+        const sel = getCardSel(p);
+        addToCart(p, sel.colorIdx, sz, 1);
+        btn.closest(".card-media")?.classList.remove("quick-size-open");
+      });
+    });
+
+    root.querySelectorAll("[data-mobile-bag-toggle]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const media = btn.closest(".card-media");
+        if (media) media.classList.toggle("quick-size-open");
       });
     });
 

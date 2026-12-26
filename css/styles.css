@@ -2348,6 +2348,84 @@ dialog.modal-top {
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
+
+/* Quick-Add Size Bar on Product Card Image (PC hover + Mobile cart toggle) */
+.card-quick-add-bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+@media (hover: hover) and (min-width: 769px) {
+  .card-media:hover .card-quick-add-bar {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+.card-media.quick-size-open .card-quick-add-bar {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.quick-size-pill {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--vss-border);
+  background: var(--vss-white);
+  color: var(--vss-ink);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.quick-size-pill:hover:not(:disabled) {
+  background: var(--vss-ink);
+  color: var(--vss-cream);
+  border-color: var(--vss-ink);
+}
+.quick-size-pill.is-oos {
+  opacity: 0.38;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.card-mobile-bag-btn {
+  display: none;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 7;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--vss-border);
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.card-mobile-bag-btn svg { width: 15px; height: 15px; stroke: var(--vss-ink); fill: none; stroke-width: 1.7; }
+@media (max-width: 768px) {
+  .card-mobile-bag-btn { display: inline-flex; }
+  .card-media.quick-size-open .card-mobile-bag-btn { display: none; }
+}
 .story-bar-fill {
   display: block;
   width: 0%;
