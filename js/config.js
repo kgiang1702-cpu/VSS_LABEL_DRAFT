@@ -31,9 +31,9 @@ window.VSS_CONFIG = {
   // Set this URL when connecting a live backend email relay (Cloudflare Worker / Resend / Apps Script)
   emailWebhookUrl: "",
   socials: {
-    facebook: "https://facebook.com",
-    instagram: "https://instagram.com",
-    tiktok: "https://tiktok.com",
-    shopee: "https://shopee.vn"
+    facebook: "https://www.facebook.com/share/g/19rJHgy5uH/?mibextid=wwXIfr",
+    instagram: "https://www.instagram.com/vsslabel?cnvx=MTluNnYwb3JwcGRtaA==",
+    tiktok: "https://vt.tiktok.com/ZSt8HNoga/?page=TikTokShop",
+    shopee: "https://vn.shp.ee/1f84fxpa"
   }
 };
