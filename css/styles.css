@@ -1552,33 +1552,55 @@ dialog.modal-member { width: min(580px, calc(100vw - 28px)); }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin: 12px 0 18px;
   padding: 10px 12px;
   background: var(--vss-soft);
-  border-radius: 8px;
-}
-.shop-subfilters-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.sf-select {
-  padding: 6px 10px;
-  border: 1px solid var(--vss-border);
   border-radius: 6px;
+}
+.shop-subfilters-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+.sf-select {
+  padding: 7px 10px;
+  border: 1px solid var(--vss-border);
+  border-radius: 4px;
   background: var(--vss-white);
   font-size: 12.5px;
   cursor: pointer;
 }
-.grid-toggle-group { display: inline-flex; gap: 4px; }
+.grid-toggle-group { display: inline-flex; gap: 6px; flex-shrink: 0; }
 .grid-toggle-btn {
-  padding: 5px 10px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--vss-border);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--vss-white);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--vss-ink);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .grid-toggle-btn.active { background: var(--vss-ink); color: var(--vss-white); border-color: var(--vss-ink); }
 .product-grid.cols-2 { grid-template-columns: repeat(2, 1fr) !important; }
-@media (max-width: 768px) { .product-grid.cols-1 { grid-template-columns: 1fr !important; } }
+@media (max-width: 768px) {
+  .shop-subfilters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+  .shop-subfilters-left { display: contents; }
+  .sf-select { width: 100%; min-width: 0; font-size: 12px; height: 34px; }
+  .shop-subfilters-row2 {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .shop-subfilters-row2 .sf-select { flex: 1; }
+  .product-grid.cols-1 { grid-template-columns: 1fr !important; }
+}
 .co-freeship-bar {
   background: var(--vss-soft);
   border-radius: 6px;
@@ -2526,3 +2548,82 @@ dialog.modal-top {
 }
 .story-bar.done .story-bar-fill { width: 100%; transition: none; }
 .story-bar.active .story-bar-fill { width: 100%; transition: width 1.65s linear; }
+
+/* Custom Themed Cart Color & Size Dropdowns (Consistent on PC & Mobile, instant drawer close) */
+.cart-dd {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.cart-dd-trigger {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--vss-border);
+  border-radius: 3px;
+  background: var(--vss-white);
+  color: var(--vss-ink);
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cart-dd-trigger:hover, .cart-dd.open .cart-dd-trigger { border-color: var(--vss-ink); }
+.cart-dd-trigger span { overflow: hidden; text-overflow: ellipsis; }
+.cart-dd-menu {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  right: 0;
+  min-width: 112px;
+  max-height: 180px;
+  overflow-y: auto;
+  background: var(--vss-white);
+  border: 1px solid var(--vss-ink);
+  border-radius: 2px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+}
+.cart-dd-menu.hidden { display: none; }
+.cart-dd-opt {
+  width: 100%;
+  padding: 7px 10px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--vss-ink);
+  background: var(--vss-white);
+  border-bottom: 1px solid var(--vss-soft);
+  cursor: pointer;
+}
+.cart-dd-opt:last-child { border-bottom: none; }
+.cart-dd-opt:hover { background: var(--vss-soft); }
+.cart-dd-opt.active { background: var(--vss-ink); color: var(--vss-cream); font-weight: 600; }
+
+/* Desktop shop-subfilters-row2 stays inline */
+@media (min-width: 769px) {
+  .shop-subfilters-row2 { display: contents; }
+}
+
+/* Mobile Careers page: compact card showing only Department + Job Title */
+@media (max-width: 768px) {
+  .job-card {
+    padding: 14px 16px !important;
+    min-height: 0 !important;
+  }
+  .job-card h3 {
+    margin: 6px 0 0 !important;
+    font-size: 15px !important;
+  }
+  .job-card p,
+  .job-card .job-card-foot {
+    display: none !important;
+  }
+}

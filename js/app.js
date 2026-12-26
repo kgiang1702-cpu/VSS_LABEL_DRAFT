@@ -63,13 +63,21 @@
       requestAnimationFrame(() => window.scrollTo({ left: sx, top: sy, behavior: "instant" }));
     }
   }
-  function closeDialog(id) {
+  function closeDialog(id, skipScrollRestore = false) {
     const d = document.getElementById(id);
     if (d && d.open) {
+      d.querySelectorAll(".cart-dd-menu").forEach(m => m.classList.add("hidden"));
       const sx = window.scrollX, sy = window.scrollY;
+      const hashAtClose = location.hash;
       d.close();
-      window.scrollTo({ left: sx, top: sy, behavior: "instant" });
-      requestAnimationFrame(() => window.scrollTo({ left: sx, top: sy, behavior: "instant" }));
+      if (!skipScrollRestore) {
+        window.scrollTo({ left: sx, top: sy, behavior: "instant" });
+        requestAnimationFrame(() => {
+          if (location.hash === hashAtClose) {
+            window.scrollTo({ left: sx, top: sy, behavior: "instant" });
+          }
+        });
+      }
     }
   }
 
@@ -196,12 +204,28 @@
   }
 
   function bindCardEvents(root = document) {
+    root.querySelectorAll("[data-card-sku]").forEach(card => {
+      let preloaded = false;
+      const preloadColors = () => {
+        if (preloaded) return;
+        preloaded = true;
+        const p = getProduct(card.dataset.cardSku);
+        p?.colors?.forEach(c => {
+          if (c.images?.[0]) { const im = new Image(); im.src = c.images[0]; }
+        });
+      };
+      card.addEventListener("pointerenter", preloadColors, { once: true, passive: true });
+      card.addEventListener("touchstart", preloadColors, { once: true, passive: true });
+    });
+
     root.querySelectorAll("[data-card-color]").forEach(btn => {
       btn.addEventListener("click", () => {
         const [sku, idxStr] = btn.dataset.cardColor.split(":");
         const p = getProduct(sku);
         const sel = getCardSel(p);
-        sel.colorIdx = Number(idxStr);
+        const nextIdx = Number(idxStr);
+        if (sel.colorIdx === nextIdx) return;
+        sel.colorIdx = nextIdx;
         const card = btn.closest("[data-card-sku]");
         if (card) {
           const col = p.colors[sel.colorIdx];
@@ -209,11 +233,19 @@
           const hov = card.querySelector(".hover-img");
           const media = card.querySelector(".card-media");
           if (media && media._stopStory) media._stopStory();
-          if (main) { main.src = col.images[0] || ""; main.alt = `${p.name} - ${col.name}`; }
-          if (hov) hov.src = col.images[1] || col.images[0] || "";
+          const nextMain = col.images[0] || col.swatch || "";
+          const nextHov = col.images[1] || nextMain;
+          if (main && main.getAttribute("src") !== nextMain) { main.src = nextMain; main.alt = `${p.name} - ${col.name}`; }
+          if (hov && hov.getAttribute("src") !== nextHov) hov.src = nextHov;
           const barsWrap = card.querySelector(".story-bars");
           if (barsWrap) barsWrap.innerHTML = col.images.map(() => `<span class="story-bar"><span class="story-bar-fill"></span></span>`).join("");
           card.querySelectorAll(".swatch-btn").forEach((s, i) => s.classList.toggle("active", i === sel.colorIdx));
+          card.querySelectorAll("[data-quick-size-add]").forEach(sb => {
+            const sz = sb.dataset.quickSizeAdd.split(":")[1];
+            const oos = !isVariantAvailable(p, col.name, sz);
+            sb.classList.toggle("is-oos", oos);
+            sb.disabled = oos;
+          });
         }
       });
     });
@@ -461,8 +493,11 @@
     if (repaired) writeStore(KEYS.cart, state.cart);
     return state.cart.map((it, idx) => {
       const p = getProduct(it.sku);
-      const colorOpts = p ? p.colors.map(c => `<option value="${esc(c.slug)}" ${c.slug === it.colorSlug ? "selected" : ""}>${esc(c.name)}</option>`).join("") : `<option>${esc(it.colorName)}</option>`;
-      const sizeOpts = p ? p.sizes.map(sz => `<option value="${esc(sz)}" ${sz === it.size ? "selected" : ""}>Size ${esc(sz)}</option>`).join("") : `<option>Size ${esc(it.size)}</option>`;
+      const colors = p ? p.colors : [{ slug: it.colorSlug, name: it.colorName }];
+      const sizes = p ? p.sizes : [it.size];
+      const colorMenu = colors.map(c => `<button type="button" class="cart-dd-opt ${c.slug === it.colorSlug ? "active" : ""}" data-cart-color-opt="${idx}:${esc(c.slug)}">${esc(c.name)}</button>`).join("");
+      const sizeMenu = sizes.map(sz => `<button type="button" class="cart-dd-opt ${sz === it.size ? "active" : ""}" data-cart-size-opt="${idx}:${esc(sz)}">Size ${esc(sz)}</button>`).join("");
+      const chevSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;opacity:.65"><path d="M6 9l6 6 6-6"/></svg>`;
       return `
       <div class="cart-item">
         <a href="#/product/${esc(it.sku)}" class="cart-thumb"><img src="${esc(it.img)}" alt="${esc(it.name)}"></a>
@@ -474,8 +509,18 @@
             </button>
           </div>
           <div class="cart-selectors">
-            <select class="cart-select" data-cart-color="${idx}" aria-label="Đổi màu ${esc(it.name)}">${colorOpts}</select>
-            <select class="cart-select" data-cart-size="${idx}" aria-label="Đổi size ${esc(it.name)}">${sizeOpts}</select>
+            <div class="cart-dd" data-cart-dd>
+              <button type="button" class="cart-dd-trigger" data-cart-dd-toggle aria-label="Đổi màu ${esc(it.name)}">
+                <span>${esc(it.colorName)}</span>${chevSvg}
+              </button>
+              <div class="cart-dd-menu hidden">${colorMenu}</div>
+            </div>
+            <div class="cart-dd" data-cart-dd>
+              <button type="button" class="cart-dd-trigger" data-cart-dd-toggle aria-label="Đổi size ${esc(it.name)}">
+                <span>Size ${esc(it.size)}</span>${chevSvg}
+              </button>
+              <div class="cart-dd-menu hidden">${sizeMenu}</div>
+            </div>
           </div>
           <div class="cart-item-bot">
             <div style="display:flex;align-items:center">
@@ -494,12 +539,29 @@
   }
 
   function bindCartItemEvents(container, afterChange) {
-    container.querySelectorAll("[data-cart-color]").forEach(sel => {
-      sel.addEventListener("change", () => {
-        const idx = Number(sel.dataset.cartColor);
+    container.querySelectorAll("[data-cart-dd-toggle]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const dd = btn.closest("[data-cart-dd]");
+        const menu = dd?.querySelector(".cart-dd-menu");
+        if (!menu) return;
+        const wasHidden = menu.classList.contains("hidden");
+        container.querySelectorAll(".cart-dd-menu").forEach(m => m.classList.add("hidden"));
+        container.querySelectorAll(".cart-dd").forEach(d => d.classList.remove("open"));
+        if (wasHidden) {
+          menu.classList.remove("hidden");
+          dd.classList.add("open");
+        }
+      });
+    });
+    container.querySelectorAll("[data-cart-color-opt]").forEach(opt => {
+      opt.addEventListener("click", e => {
+        e.stopPropagation();
+        const [idxStr, slug] = opt.dataset.cartColorOpt.split(":");
+        const idx = Number(idxStr);
         const it = state.cart[idx];
         const p = getProduct(it.sku);
-        const col = p?.colors.find(c => c.slug === sel.value);
+        const col = p?.colors.find(c => c.slug === slug);
         if (col) {
           const dupIdx = state.cart.findIndex((o, i) => i !== idx && o.sku === it.sku && o.colorSlug === col.slug && o.size === it.size);
           if (dupIdx !== -1) {
@@ -516,11 +578,12 @@
         }
       });
     });
-    container.querySelectorAll("[data-cart-size]").forEach(sel => {
-      sel.addEventListener("change", () => {
-        const idx = Number(sel.dataset.cartSize);
+    container.querySelectorAll("[data-cart-size-opt]").forEach(opt => {
+      opt.addEventListener("click", e => {
+        e.stopPropagation();
+        const [idxStr, newSize] = opt.dataset.cartSizeOpt.split(":");
+        const idx = Number(idxStr);
         const it = state.cart[idx];
-        const newSize = sel.value;
         const dupIdx = state.cart.findIndex((o, i) => i !== idx && o.sku === it.sku && o.colorSlug === it.colorSlug && o.size === newSize);
         if (dupIdx !== -1) {
           state.cart[dupIdx].qty += it.qty;
@@ -675,16 +738,30 @@
               <option value="">Tất cả size</option>
               ${allSizes.map(s => `<option value="${esc(s)}">Size ${esc(s)}</option>`).join("")}
             </select>
+          </div>
+          <div class="shop-subfilters-row2">
             <select class="sf-select" id="sfPrice" aria-label="Lọc giá">
               <option value="">Tất cả mức giá</option>
               <option value="under150">Dưới 150.000đ</option>
               <option value="150to250">150.000đ – 250.000đ</option>
               <option value="over250">Trên 250.000đ</option>
             </select>
-          </div>
-          <div class="grid-toggle-group" aria-label="Chuyển bố cục lưới">
-            <button type="button" class="grid-toggle-btn" id="btnGridCompact" title="Lưới lớn (2 cột PC / 1 cột Mobile)">2 cột</button>
-            <button type="button" class="grid-toggle-btn active" id="btnGridDefault" title="Lưới chuẩn (4 cột PC / 2 cột Mobile)">4 cột</button>
+            <div class="grid-toggle-group" aria-label="Chuyển bố cục lưới">
+              <button type="button" class="grid-toggle-btn" id="btnGridCompact" title="Lưới lớn" aria-label="Lưới lớn">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="1.5" y="2" width="5.5" height="12" rx="1"/>
+                  <rect x="9" y="2" width="5.5" height="12" rx="1"/>
+                </svg>
+              </button>
+              <button type="button" class="grid-toggle-btn active" id="btnGridDefault" title="Lưới nhiều cột" aria-label="Lưới nhiều cột">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="0.8"/>
+                  <rect x="9" y="1.5" width="5.5" height="5.5" rx="0.8"/>
+                  <rect x="1.5" y="9" width="5.5" height="5.5" rx="0.8"/>
+                  <rect x="9" y="9" width="5.5" height="5.5" rx="0.8"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
         <div class="product-grid" id="shopGrid">
@@ -902,26 +979,91 @@
     document.getElementById("pdpBuyMob")?.addEventListener("click", () => document.getElementById("btnBuyNow")?.click());
     document.getElementById("pdpOpenProfileSize")?.addEventListener("click", () => { switchAuthTab("login"); openDialog("authDialog"); });
 
+    // Preload all color lead images for instant swatch switching
+    p.colors.forEach(c => {
+      if (c.images?.[0]) { const im = new Image(); im.src = c.images[0]; }
+    });
+
     // Gallery thumbnail + mobile swipe sync
     const track = document.getElementById("pdpTrack");
-    const thumbs = app.querySelectorAll(".pdp-thumb");
-    const dots = app.querySelectorAll("#pdpDots span");
-    thumbs.forEach(t => {
-      t.addEventListener("click", () => {
-        const idx = Number(t.dataset.slide);
-        track.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" });
+    const thumbsWrap = document.getElementById("pdpThumbs");
+    const dotsWrap = document.getElementById("pdpDots");
+    function bindGalleryThumbs() {
+      const thumbs = thumbsWrap ? thumbsWrap.querySelectorAll(".pdp-thumb") : [];
+      thumbs.forEach(t => {
+        t.addEventListener("click", () => {
+          const idx = Number(t.dataset.slide);
+          track.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" });
+        });
       });
-    });
+    }
+    bindGalleryThumbs();
     track.addEventListener("scroll", () => {
       const idx = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-      thumbs.forEach((t, i) => t.classList.toggle("active", i === idx));
-      dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+      thumbsWrap?.querySelectorAll(".pdp-thumb").forEach((t, i) => t.classList.toggle("active", i === idx));
+      dotsWrap?.querySelectorAll("span").forEach((d, i) => d.classList.toggle("active", i === idx));
     }, { passive: true });
+
+    function updatePdpStockUi(activeCol) {
+      const colOos = p.sizes.every(sz => !isVariantAvailable(p, activeCol.name, sz));
+      if (st.size && !isVariantAvailable(p, activeCol.name, st.size)) {
+        const firstAvail = p.sizes.find(sz => isVariantAvailable(p, activeCol.name, sz));
+        if (firstAvail) st.size = firstAvail;
+      }
+      const curOos = colOos || (st.size && !isVariantAvailable(p, activeCol.name, st.size));
+      app.querySelectorAll("[data-pdp-size]").forEach(sb => {
+        const sz = sb.dataset.pdpSize;
+        const oos = !isVariantAvailable(p, activeCol.name, sz);
+        sb.classList.toggle("is-oos", oos);
+        sb.classList.toggle("active", !oos && sz === st.size);
+        sb.disabled = oos;
+        if (oos) sb.title = "Hết hàng"; else sb.removeAttribute("title");
+      });
+      const isEn = window.VSSI18n?.getLang() === "en";
+      const btnAdd = document.getElementById("btnAddToCart");
+      const btnBuy = document.getElementById("btnBuyNow");
+      const btnAddMob = document.getElementById("pdpAddMob");
+      const btnBuyMob = document.getElementById("pdpBuyMob");
+      [btnAdd, btnBuy, btnAddMob, btnBuyMob].forEach(el => {
+        if (!el) return;
+        el.disabled = curOos;
+        el.classList.toggle("btn-oos-disabled", curOos);
+      });
+      if (btnAdd) btnAdd.textContent = colOos ? (isEn ? "COLOR OUT OF STOCK" : "MÀU NÀY TẠM HẾT HÀNG") : (isEn ? "ADD TO CART" : "THÊM VÀO GIỎ");
+      if (btnBuy) btnBuy.textContent = colOos ? (isEn ? "OUT OF STOCK" : "TẠM HẾT HÀNG") : (isEn ? "BUY NOW" : "MUA NGAY");
+      if (btnAddMob) btnAddMob.textContent = colOos ? (isEn ? "SOLD OUT" : "HẾT HÀNG") : (isEn ? "ADD TO CART" : "THÊM VÀO GIỎ");
+      if (btnBuyMob) btnBuyMob.textContent = colOos ? (isEn ? "SOLD OUT" : "HẾT HÀNG") : (isEn ? "BUY NOW" : "MUA NGAY");
+    }
 
     app.querySelectorAll("[data-pdp-color]").forEach(b => {
       b.addEventListener("click", () => {
-        st.colorIdx = Number(b.dataset.pdpColor);
-        renderPDP(sku);
+        const nextIdx = Number(b.dataset.pdpColor);
+        if (st.colorIdx === nextIdx) return;
+        st.colorIdx = nextIdx;
+        const nextCol = p.colors[st.colorIdx] || p.colors[0];
+        const nextImgs = nextCol.images.length ? nextCol.images : [nextCol.swatch];
+        app.querySelectorAll("[data-pdp-color]").forEach(s => s.classList.toggle("active", Number(s.dataset.pdpColor) === st.colorIdx));
+        const nameEl = document.getElementById("pdpColorName");
+        if (nameEl) {
+          nameEl.textContent = nextCol.name;
+          if (window.VSSI18n?.getLang() === "en") window.VSSI18n.apply(nameEl);
+        }
+        if (thumbsWrap) {
+          thumbsWrap.innerHTML = nextImgs.map((src, i) => `
+            <button type="button" class="pdp-thumb ${i === 0 ? "active" : ""}" data-slide="${i}" aria-label="Ảnh ${i + 1}">
+              <img src="${esc(src)}" alt="${esc(p.name)}">
+            </button>
+          `).join("");
+          bindGalleryThumbs();
+        }
+        if (track) {
+          track.innerHTML = nextImgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.name)} - ${esc(nextCol.name)} ${i + 1}">`).join("");
+          track.scrollTo({ left: 0, behavior: "instant" });
+        }
+        if (dotsWrap) {
+          dotsWrap.innerHTML = nextImgs.map((_, i) => `<span class="${i === 0 ? "active" : ""}"></span>`).join("");
+        }
+        updatePdpStockUi(nextCol);
       });
     });
     app.querySelectorAll("[data-pdp-size]").forEach(b => {
@@ -1813,7 +1955,7 @@
               <span class="job-card-tag">${esc(j.dept)}</span>
               <h3 style="margin:8px 0 6px">${esc(j.title)}</h3>
               <p style="margin:0 0 12px;color:var(--vss-muted)">${esc(j.summary)}</p>
-              <div style="display:flex;justify-content:flex-end;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--vss-border);width:100%">
+              <div class="job-card-foot" style="display:flex;justify-content:flex-end;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--vss-border);width:100%">
                 <span class="job-card-cta" style="margin:0">${isEn ? "View details ›" : "Xem chi tiết ›"}</span>
               </div>
             </button>`;
@@ -1980,10 +2122,20 @@
           </div>
         </div>
       `;
+      const accDobEl = document.getElementById("accDobInput");
+      if (accDobEl) attachSmartDobInput(accDobEl, "Ngày sinh*");
       document.getElementById("btnSaveMeasures")?.addEventListener("click", () => {
         const dobInput = document.getElementById("accDobInput");
         const phoneInput = document.getElementById("accPhoneInput");
-        if (dobInput && dobInput.value.trim()) state.user.dob = dobInput.value.trim();
+        if (dobInput && dobInput.value.trim()) {
+          const val = dobInput.value.trim();
+          if (!/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/.test(val)) {
+            toast("Vui lòng nhập ngày sinh đúng định dạng dd/mm/yyyy (VD: 15/08/1999).");
+            dobInput.focus();
+            return;
+          }
+          state.user.dob = val;
+        }
         if (phoneInput && phoneInput.value.trim()) state.user.phone = phoneInput.value.trim();
         state.user.measurements = {
           height: document.getElementById("mHeight").value.trim(),
@@ -2081,28 +2233,31 @@
   setTimeout(tryOpenWelcomePromo, 16000);
 
   // Smart direct-typing DOB auto-validation (dd: 01–31, mm: 01–12, yyyy: 4 digits, NO native calendar popup!)
-  const regDob = document.getElementById("regDob");
-  regDob.addEventListener("focus", () => { if (!regDob.value) regDob.placeholder = "dd/mm/yyyy"; });
-  regDob.addEventListener("blur", () => { if (!regDob.value) regDob.placeholder = "Ngày sinh*"; });
-  regDob.addEventListener("input", () => {
-    let digits = regDob.value.replace(/\D/g, "").slice(0, 8);
-    if (digits.length >= 2) {
-      let dd = parseInt(digits.slice(0, 2), 10);
-      if (dd === 0) dd = 1;
-      if (dd > 31) dd = 31;
-      digits = String(dd).padStart(2, "0") + digits.slice(2);
-    }
-    if (digits.length >= 4) {
-      let mm = parseInt(digits.slice(2, 4), 10);
-      if (mm === 0) mm = 1;
-      if (mm > 12) mm = 12;
-      digits = digits.slice(0, 2) + String(mm).padStart(2, "0") + digits.slice(4);
-    }
-    let out = digits;
-    if (digits.length > 4) out = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-    else if (digits.length > 2) out = `${digits.slice(0, 2)}/${digits.slice(2)}`;
-    regDob.value = out;
-  });
+  function attachSmartDobInput(inp, defaultPh = "Ngày sinh*") {
+    if (!inp) return;
+    inp.addEventListener("focus", () => { if (!inp.value) inp.placeholder = "dd/mm/yyyy"; });
+    inp.addEventListener("blur", () => { if (!inp.value) inp.placeholder = defaultPh; });
+    inp.addEventListener("input", () => {
+      let digits = inp.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length >= 2) {
+        let dd = parseInt(digits.slice(0, 2), 10);
+        if (dd === 0) dd = 1;
+        if (dd > 31) dd = 31;
+        digits = String(dd).padStart(2, "0") + digits.slice(2);
+      }
+      if (digits.length >= 4) {
+        let mm = parseInt(digits.slice(2, 4), 10);
+        if (mm === 0) mm = 1;
+        if (mm > 12) mm = 12;
+        digits = digits.slice(0, 2) + String(mm).padStart(2, "0") + digits.slice(4);
+      }
+      let out = digits;
+      if (digits.length > 4) out = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      else if (digits.length > 2) out = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      inp.value = out;
+    });
+  }
+  attachSmartDobInput(document.getElementById("regDob"), "Ngày sinh*");
 
   document.getElementById("loginForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -2422,21 +2577,22 @@
       ? `<div class="product-grid">${list.map(renderCard).join("")}</div>`
       : `<p style="text-align:center;color:var(--vss-muted);margin:14px 0">Không tìm thấy sản phẩm phù hợp với "${esc(q)}".</p>`;
     bindCardEvents(wrap);
-    wrap.querySelectorAll("a").forEach(a => a.addEventListener("click", () => closeDialog("searchDialog")));
+    wrap.querySelectorAll("a").forEach(a => a.addEventListener("click", () => closeDialog("searchDialog", true)));
   }
   document.getElementById("searchInput").addEventListener("input", e => renderSearch(e.target.value));
   document.getElementById("btnSearch").addEventListener("click", openSearch);
   document.getElementById("btnMobileSearch").addEventListener("click", openSearch);
 
   document.getElementById("btnCart").addEventListener("click", () => { renderCartDrawer(); openDialog("cartDialog"); });
-  document.getElementById("btnViewFullCart").addEventListener("click", () => closeDialog("cartDialog"));
+  document.getElementById("btnViewFullCart").addEventListener("click", () => closeDialog("cartDialog", true));
   document.getElementById("btnGoCheckout").addEventListener("click", () => {
-    closeDialog("cartDialog");
+    closeDialog("cartDialog", true);
+    window.scrollTo({ top: 0, behavior: "instant" });
     location.hash = state.cart.length ? "#/checkout" : "#/shop/all";
   });
 
   document.getElementById("btnMobileMenu").addEventListener("click", () => openDialog("mobileNavDialog"));
-  document.querySelectorAll("[data-close-nav]").forEach(el => el.addEventListener("click", () => closeDialog("mobileNavDialog")));
+  document.querySelectorAll("[data-close-nav]").forEach(el => el.addEventListener("click", () => closeDialog("mobileNavDialog", true)));
 
   document.getElementById("newsletterForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -2984,6 +3140,9 @@
   }
   fabStack.addEventListener("mousedown", onFabDown);
   fabStack.addEventListener("touchstart", onFabDown, { passive: true });
+  fabStack.addEventListener("touchmove", onFabMove, { passive: false });
+  fabStack.addEventListener("touchend", onFabUp);
+  fabStack.addEventListener("touchcancel", onFabUp);
   fabStack.addEventListener("click", e => {
     if (fabDrag.suppressClick) {
       e.preventDefault();
@@ -2992,10 +3151,7 @@
     }
   }, true);
   window.addEventListener("mousemove", onFabMove);
-  window.addEventListener("touchmove", onFabMove, { passive: false });
   window.addEventListener("mouseup", onFabUp);
-  window.addEventListener("touchend", onFabUp);
-  window.addEventListener("touchcancel", onFabUp);
   btnChatToggle.addEventListener("click", () => {
     chatPanel.classList.toggle("hidden");
   });
@@ -3019,8 +3175,22 @@
   // Router with Home scroll preservation & instant top jump on subpages
   let savedHomeScrollY = 0;
   let lastRouteHash = location.hash || "#/";
+  let forceHomeTop = false;
+  headerLogo?.addEventListener("click", e => {
+    savedHomeScrollY = 0;
+    forceHomeTop = true;
+    const isHome = !location.hash || location.hash === "#/" || location.hash === "#";
+    if (isHome) {
+      e.preventDefault();
+      renderHome();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      applyLangToDom();
+      onScrollEffects();
+      forceHomeTop = false;
+    }
+  });
   function route() {
-    if (!lastRouteHash || lastRouteHash === "#/" || lastRouteHash === "#") {
+    if (!forceHomeTop && (!lastRouteHash || lastRouteHash === "#/" || lastRouteHash === "#")) {
       savedHomeScrollY = window.scrollY;
     }
     const raw = (location.hash || "#/").replace(/^#\/?/, "");
@@ -3028,8 +3198,12 @@
     lastRouteHash = location.hash || "#/";
     if (!parts.length) {
       renderHome();
-      requestAnimationFrame(() => window.scrollTo(0, savedHomeScrollY));
+      const targetY = forceHomeTop ? 0 : savedHomeScrollY;
+      forceHomeTop = false;
+      window.scrollTo({ top: targetY, behavior: "instant" });
+      requestAnimationFrame(() => window.scrollTo({ top: targetY, behavior: "instant" }));
     } else {
+      forceHomeTop = false;
       if (parts[0] === "shop") renderShop(parts[1] || "all");
       else if (parts[0] === "product") {
         if (parts[1]) {
@@ -3093,6 +3267,10 @@
   document.addEventListener("click", e => {
     if (!e.target.closest(".card-media")) {
       document.querySelectorAll(".card-media.quick-size-open").forEach(m => m.classList.remove("quick-size-open"));
+    }
+    if (!e.target.closest("[data-cart-dd]")) {
+      document.querySelectorAll(".cart-dd-menu").forEach(m => m.classList.add("hidden"));
+      document.querySelectorAll(".cart-dd.open").forEach(d => d.classList.remove("open"));
     }
   });
   window.addEventListener("scroll", () => {
