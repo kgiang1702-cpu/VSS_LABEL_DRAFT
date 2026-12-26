@@ -65,12 +65,12 @@
 
       <!-- Right Actions -->
       <div class="header-right">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
+        <div class="lang-switch desktop-only" role="group" aria-label="Language switcher">
           <button class="lang-opt active" id="btnLangVi" type="button">TIẾNG VIỆT</button>
           <span class="nav-sep" style="opacity:.45">/</span>
           <button class="lang-opt" id="btnLangEn" type="button">ENGLISH</button>
         </div>
-        <button class="icon-btn" id="btnSearch" aria-label="Tìm kiếm">
+        <button class="icon-btn desktop-only" id="btnSearch" aria-label="Tìm kiếm">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         </button>
         <button class="icon-btn" id="btnAccount" aria-label="Tài khoản">
@@ -301,6 +301,11 @@
       <button class="drawer-close" data-close="mobileNavDialog" aria-label="Đóng">×</button>
     </div>
     <div class="drawer-body mobile-nav-list">
+      <div class="mobile-lang-bar" role="group" aria-label="Language switcher">
+        <button class="lang-opt active" id="btnLangViMob" type="button" onclick="document.getElementById('btnLangVi')?.click()">TIẾNG VIỆT</button>
+        <span class="nav-sep" style="opacity:.35">/</span>
+        <button class="lang-opt" id="btnLangEnMob" type="button" onclick="document.getElementById('btnLangEn')?.click()">ENGLISH</button>
+      </div>
       <div class="mobile-nav-group">
         <a class="mobile-nav-link" href="#/" data-close-nav>TRANG CHỦ</a>
       </div>

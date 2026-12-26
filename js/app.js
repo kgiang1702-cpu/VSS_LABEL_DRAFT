@@ -58,7 +58,7 @@
     if (d && !d.open) {
       const sx = window.scrollX, sy = window.scrollY;
       d.showModal();
-      if (typeof applyLangToDom === "function") applyLangToDom();
+      if (state.lang !== "vi" && typeof applyLangToDom === "function") applyLangToDom();
       window.scrollTo({ left: sx, top: sy, behavior: "instant" });
       requestAnimationFrame(() => window.scrollTo({ left: sx, top: sy, behavior: "instant" }));
     }
