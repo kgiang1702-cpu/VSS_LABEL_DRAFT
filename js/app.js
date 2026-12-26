@@ -279,7 +279,7 @@
               // Finished full cycle -> stop & return to initial image #1
               stopStory();
             }
-          }, 2000);
+          }, 1800);
         }
         showStep();
       });
@@ -3026,6 +3026,28 @@
       toast(`Đã sao chép SĐT: ${CFG.hotline}`);
     }
   });
+
+  // Mobile Slide-in Submenu Panels
+  const mnavDialog = document.getElementById("mobileNavDialog");
+  if (mnavDialog) {
+    const mainPanel = mnavDialog.querySelector(".mnav-panel:not(.mnav-subpanel)");
+    const subPanels = mnavDialog.querySelectorAll(".mnav-subpanel");
+    const showMainMnav = () => {
+      mainPanel?.classList.remove("hidden");
+      subPanels.forEach(p => p.classList.add("hidden"));
+    };
+    mnavDialog.querySelectorAll("[data-mnav-open]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.mnavOpen;
+        mainPanel?.classList.add("hidden");
+        subPanels.forEach(p => p.classList.toggle("hidden", p.dataset.mnavPanel !== target));
+      });
+    });
+    mnavDialog.querySelectorAll("[data-mnav-back]").forEach(btn => {
+      btn.addEventListener("click", showMainMnav);
+    });
+    mnavDialog.addEventListener("close", showMainMnav);
+  }
 
   updateCounters();
   route();

@@ -22,6 +22,9 @@
         <button class="icon-btn mobile-only" id="btnMobileSearch" aria-label="Tìm kiếm">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         </button>
+        <button class="icon-btn mobile-only" id="btnAccountMob" aria-label="Tài khoản" onclick="document.getElementById('btnAccount')?.click()">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        </button>
 
         <nav class="header-nav desktop-only" aria-label="Menu chính">
           <div class="nav-item">
@@ -73,7 +76,7 @@
         <button class="icon-btn desktop-only" id="btnSearch" aria-label="Tìm kiếm">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         </button>
-        <button class="icon-btn" id="btnAccount" aria-label="Tài khoản">
+        <button class="icon-btn desktop-only" id="btnAccount" aria-label="Tài khoản">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
         </button>
         <a href="#/wishlist" class="icon-btn" aria-label="Sản phẩm yêu thích">
@@ -297,21 +300,36 @@
   <!-- Mobile Navigation Drawer (p32) -->
   <dialog id="mobileNavDialog" class="drawer-left" aria-label="Menu điều hướng">
     <div class="drawer-head">
-      <h2>VSS LABEL</h2>
+      <div style="display:flex;align-items:center;gap:10px">
+        <h2>VSS LABEL</h2>
+        <div class="mobile-lang-bar" role="group" aria-label="Language switcher">
+          <button class="lang-opt active" id="btnLangViMob" type="button" onclick="document.getElementById('btnLangVi')?.click()">VI</button>
+          <span class="nav-sep" style="opacity:.35">/</span>
+          <button class="lang-opt" id="btnLangEnMob" type="button" onclick="document.getElementById('btnLangEn')?.click()">EN</button>
+        </div>
+      </div>
       <button class="drawer-close" data-close="mobileNavDialog" aria-label="Đóng">×</button>
     </div>
-    <div class="drawer-body mobile-nav-list">
-      <div class="mobile-lang-bar" role="group" aria-label="Language switcher">
-        <button class="lang-opt active" id="btnLangViMob" type="button" onclick="document.getElementById('btnLangVi')?.click()">TIẾNG VIỆT</button>
-        <span class="nav-sep" style="opacity:.35">/</span>
-        <button class="lang-opt" id="btnLangEnMob" type="button" onclick="document.getElementById('btnLangEn')?.click()">ENGLISH</button>
-      </div>
-      <div class="mobile-nav-group">
-        <a class="mobile-nav-link" href="#/" data-close-nav>TRANG CHỦ</a>
-      </div>
-      <div class="mobile-nav-group">
-        <details open>
-          <summary class="mobile-nav-link">CỬA HÀNG <span>▾</span></summary>
+    <div class="drawer-body mnav-viewport">
+      <div class="mnav-track" id="mnavTrack">
+        <!-- Main Menu Panel -->
+        <div class="mnav-panel">
+          <div class="mobile-nav-group">
+            <a class="mobile-nav-link" href="#/" data-close-nav>TRANG CHỦ</a>
+          </div>
+          <div class="mobile-nav-group">
+            <button type="button" class="mobile-nav-link" data-mnav-open="shop">CỬA HÀNG <span>›</span></button>
+          </div>
+          <div class="mobile-nav-group">
+            <button type="button" class="mobile-nav-link" data-mnav-open="about">GIỚI THIỆU <span>›</span></button>
+          </div>
+          <div class="mobile-nav-group">
+            <a class="mobile-nav-link" href="#/wishlist" data-close-nav><span>SẢN PHẨM ƯA THÍCH (<span id="mobileWishCount">0</span>)</span></a>
+          </div>
+        </div>
+        <!-- Submenu: CỬA HÀNG -->
+        <div class="mnav-panel mnav-subpanel hidden" data-mnav-panel="shop">
+          <button type="button" class="mnav-back-btn" data-mnav-back>← Quay lại · CỬA HÀNG</button>
           <a class="mobile-sub-link" href="#/shop/all" data-close-nav>Tất cả sản phẩm</a>
           <a class="mobile-sub-link" href="#/shop/new" data-close-nav>Sản phẩm mới</a>
           <a class="mobile-sub-link" href="#/shop/bestseller" data-close-nav>Sản phẩm bán chạy</a>
@@ -321,19 +339,17 @@
           <a class="mobile-sub-link" href="#/shop/ao-yem" data-close-nav>Áo yếm</a>
           <a class="mobile-sub-link" href="#/shop/quan" data-close-nav>Quần</a>
           <a class="mobile-sub-link" href="#/shop/dam" data-close-nav>Đầm</a>
-        </details>
-      </div>
-      <div class="mobile-nav-group">
-        <details>
-          <summary class="mobile-nav-link">GIỚI THIỆU <span>▾</span></summary>
+        </div>
+        <!-- Submenu: GIỚI THIỆU -->
+        <div class="mnav-panel mnav-subpanel hidden" data-mnav-panel="about">
+          <button type="button" class="mnav-back-btn" data-mnav-back>← Quay lại · GIỚI THIỆU</button>
           <a class="mobile-sub-link" href="#/about" data-close-nav>Về chúng tôi</a>
           <a class="mobile-sub-link" href="#/contact" data-close-nav>Liên hệ</a>
           <a class="mobile-sub-link" href="#/careers" data-close-nav>Tuyển dụng</a>
-        </details>
+        </div>
       </div>
-      <div class="mobile-nav-group">
-        <a class="mobile-nav-link" href="#/wishlist" data-close-nav><span>SẢN PHẨM ƯA THÍCH (<span id="mobileWishCount">0</span>)</span></a>
-      </div>
+    </div>
+  </dialog>
       <!-- Forgot Password Form -->
       <form id="forgotForm" class="hidden">
         <p style="font-size:13.5px;color:var(--vss-muted);margin:0 0 14px;line-height:1.55">Nhập email đã đăng ký tài khoản VSS LABEL. Chúng tôi sẽ gửi liên kết đặt lại mật khẩu vào hộp thư của bạn.</p>

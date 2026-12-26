@@ -2426,6 +2426,62 @@ dialog.modal-top {
   .card-mobile-bag-btn { display: inline-flex; }
   .card-media.quick-size-open .card-mobile-bag-btn { display: none; }
 }
+
+/* Auth Divider & Google Login Button */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  color: var(--vss-muted);
+  font-size: 12px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--vss-border);
+}
+.btn-google-login {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--vss-border);
+  border-radius: 4px;
+  background: var(--vss-white);
+  color: var(--vss-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.btn-google-login:hover {
+  border-color: var(--vss-ink);
+  background: #FAF9F7;
+}
+
+/* Mobile Slide-in Submenu Panels */
+.mnav-viewport { padding: 8px 20px 20px; overflow-y: auto; }
+.mnav-panel { display: flex; flex-direction: column; }
+.mnav-panel.hidden { display: none; }
+.mnav-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 0;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--vss-border);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--vss-wine);
+  text-align: left;
+}
 .story-bar-fill {
   display: block;
   width: 0%;
