@@ -535,10 +535,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   margin-top: 8px;
 }
 .card-sizes {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 0;
+  display: none !important;
 }
 .card-size-guide-btn {
   display: inline-flex;
@@ -2360,11 +2357,11 @@ dialog.modal-top {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 5px;
-  padding: 6px 8px;
+  gap: 3px;
+  padding: 5px 6px;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(6px);
-  border-radius: 6px;
+  border-radius: 0;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   opacity: 0;
   transform: translateY(6px);
@@ -2384,15 +2381,15 @@ dialog.modal-top {
   pointer-events: auto;
 }
 .quick-size-pill {
-  min-width: 28px;
-  height: 26px;
-  padding: 0 7px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
   border: 1px solid var(--vss-border);
   background: var(--vss-white);
   color: var(--vss-ink);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -2402,8 +2399,9 @@ dialog.modal-top {
   border-color: var(--vss-ink);
 }
 .quick-size-pill.is-oos {
-  opacity: 0.38;
+  opacity: 0.45;
   text-decoration: line-through;
+  text-decoration-thickness: 2px;
   cursor: not-allowed;
 }
 .card-mobile-bag-btn {
@@ -2479,7 +2477,7 @@ dialog.modal-top {
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: var(--vss-wine);
+  color: var(--vss-ink);
   text-align: left;
 }
 .story-bar-fill {
