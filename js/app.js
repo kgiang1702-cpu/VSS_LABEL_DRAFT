@@ -288,6 +288,28 @@
       });
 
       media.addEventListener("mouseleave", stopStory);
+      media.addEventListener("touchstart", () => {
+        const imgs = getActiveImgs();
+        if (imgs.length < 2) return;
+        const main = media.querySelector(".main-img");
+        if (!main) return;
+        if (timer) { clearTimeout(timer); timer = null; }
+        imgs.forEach(src => { const pre = new Image(); pre.src = src; });
+        let idx = 1;
+        media.classList.add("story-playing");
+        function showTouchStep() {
+          if (main.getAttribute("src") !== imgs[idx]) main.src = imgs[idx];
+          setBars(idx);
+          timer = setTimeout(() => {
+            idx++;
+            if (idx < imgs.length) showTouchStep();
+            else stopStory();
+          }, 1800);
+        }
+        showTouchStep();
+      }, { passive: true });
+      media.addEventListener("touchend", stopStory, { passive: true });
+      media.addEventListener("touchcancel", stopStory, { passive: true });
     });
 
     root.querySelectorAll("[data-card-size]").forEach(btn => {
@@ -3051,6 +3073,15 @@
     });
     mnavDialog.addEventListener("close", showMainMnav);
   }
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".card-media")) {
+      document.querySelectorAll(".card-media.quick-size-open").forEach(m => m.classList.remove("quick-size-open"));
+    }
+  });
+  window.addEventListener("scroll", () => {
+    document.querySelectorAll(".card-media.quick-size-open").forEach(m => m.classList.remove("quick-size-open"));
+  }, { passive: true });
 
   updateCounters();
   route();
