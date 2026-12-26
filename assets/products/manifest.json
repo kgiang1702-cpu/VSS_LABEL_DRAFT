@@ -1,0 +1,363 @@
+{
+    "ATN02":  {
+                  "sizeChart":  "",
+                  "colors":  [
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATN02/hong-1.jpg",
+                                                    "assets/products/ATN02/hong-2.jpg",
+                                                    "assets/products/ATN02/hong-3.jpg",
+                                                    "assets/products/ATN02/hong-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATN02/sw-hong.png",
+                                     "name":  "Hồng",
+                                     "slug":  "hong"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATN02/den-1.jpg",
+                                                    "assets/products/ATN02/den-2.jpg",
+                                                    "assets/products/ATN02/den-3.jpg",
+                                                    "assets/products/ATN02/den-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATN02/sw-den.png",
+                                     "name":  "Đen",
+                                     "slug":  "den"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATN02/tiffany-1.jpg",
+                                                    "assets/products/ATN02/tiffany-2.jpg",
+                                                    "assets/products/ATN02/tiffany-3.jpg",
+                                                    "assets/products/ATN02/tiffany-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATN02/sw-tiffany.png",
+                                     "name":  "Xanh Tiffany",
+                                     "slug":  "tiffany"
+                                 }
+                             ]
+              },
+    "ACL02":  {
+                  "sizeChart":  "assets/products/ACL02/sizechart.jpg",
+                  "colors":  [
+                                 {
+                                     "images":  [
+
+                                                ],
+                                     "swatch":  "assets/products/ACL02/sw-den.png",
+                                     "name":  "Đen",
+                                     "slug":  "den"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ACL02/trang-1.jpg",
+                                                    "assets/products/ACL02/trang-2.jpg",
+                                                    "assets/products/ACL02/trang-3.jpg",
+                                                    "assets/products/ACL02/trang-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ACL02/sw-trang.png",
+                                     "name":  "Trắng",
+                                     "slug":  "trang"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ACL02/tim-1.jpg",
+                                                    "assets/products/ACL02/tim-2.jpg",
+                                                    "assets/products/ACL02/tim-3.jpg",
+                                                    "assets/products/ACL02/tim-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ACL02/sw-tim.png",
+                                     "name":  "Tím",
+                                     "slug":  "tim"
+                                 }
+                             ]
+              },
+    "QS03":  {
+                 "sizeChart":  "",
+                 "colors":  [
+                                {
+                                    "images":  [
+                                                   "assets/products/QS03/jean-1.jpg",
+                                                   "assets/products/QS03/jean-2.jpg",
+                                                   "assets/products/QS03/jean-3.jpg",
+                                                   "assets/products/QS03/jean-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/QS03/jean-1.jpg",
+                                    "name":  "Xanh wash",
+                                    "slug":  "jean"
+                                }
+                            ]
+             },
+    "AY02":  {
+                 "sizeChart":  "",
+                 "colors":  [
+                                {
+                                    "images":  [
+                                                   "assets/products/AY02/doman-1.jpg",
+                                                   "assets/products/AY02/doman-2.jpg",
+                                                   "assets/products/AY02/doman-3.jpg",
+                                                   "assets/products/AY02/doman-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/AY02/sw-doman.png",
+                                    "name":  "Đỏ mận",
+                                    "slug":  "doman"
+                                },
+                                {
+                                    "images":  [
+                                                   "assets/products/AY02/den-1.jpg",
+                                                   "assets/products/AY02/den-2.jpg",
+                                                   "assets/products/AY02/den-3.jpg",
+                                                   "assets/products/AY02/den-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/AY02/sw-den.png",
+                                    "name":  "Đen",
+                                    "slug":  "den"
+                                },
+                                {
+                                    "images":  [
+                                                   "assets/products/AY02/trang-1.jpg",
+                                                   "assets/products/AY02/trang-2.jpg",
+                                                   "assets/products/AY02/trang-3.jpg",
+                                                   "assets/products/AY02/trang-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/AY02/sw-trang.png",
+                                    "name":  "Trắng",
+                                    "slug":  "trang"
+                                },
+                                {
+                                    "images":  [
+                                                   "assets/products/AY02/tiffany-1.jpg",
+                                                   "assets/products/AY02/tiffany-2.jpg",
+                                                   "assets/products/AY02/tiffany-3.jpg",
+                                                   "assets/products/AY02/tiffany-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/AY02/sw-tiffany.png",
+                                    "name":  "Xanh Tiffany",
+                                    "slug":  "tiffany"
+                                }
+                            ]
+             },
+    "ACL01":  {
+                  "sizeChart":  "",
+                  "colors":  [
+                                 {
+                                     "images":  [
+                                                    "assets/products/ACL01/xam-1.jpg",
+                                                    "assets/products/ACL01/xam-2.jpg",
+                                                    "assets/products/ACL01/xam-3.jpg",
+                                                    "assets/products/ACL01/xam-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ACL01/sw-xam.png",
+                                     "name":  "Xám sọc trắng",
+                                     "slug":  "xam"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ACL01/hong-1.jpg",
+                                                    "assets/products/ACL01/hong-2.jpg",
+                                                    "assets/products/ACL01/hong-3.jpg",
+                                                    "assets/products/ACL01/hong-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ACL01/sw-hong.png",
+                                     "name":  "Hồng sọc nâu",
+                                     "slug":  "hong"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ACL01/nau-1.jpg",
+                                                    "assets/products/ACL01/nau-2.jpg",
+                                                    "assets/products/ACL01/nau-3.jpg",
+                                                    "assets/products/ACL01/nau-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ACL01/sw-nau.png",
+                                     "name":  "Nâu sọc trắng",
+                                     "slug":  "nau"
+                                 }
+                             ]
+              },
+    "ATD03":  {
+                  "sizeChart":  "assets/products/ATD03/sizechart.jpg",
+                  "colors":  [
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD03/do-1.jpg",
+                                                    "assets/products/ATD03/do-2.jpg",
+                                                    "assets/products/ATD03/do-3.jpg",
+                                                    "assets/products/ATD03/do-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD03/sw-do.png",
+                                     "name":  "Đỏ mận",
+                                     "slug":  "do"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD03/den-1.jpg",
+                                                    "assets/products/ATD03/den-2.jpg",
+                                                    "assets/products/ATD03/den-3.jpg",
+                                                    "assets/products/ATD03/den-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD03/sw-den.png",
+                                     "name":  "Đen",
+                                     "slug":  "den"
+                                 }
+                             ]
+              },
+    "DN01":  {
+                 "sizeChart":  "",
+                 "colors":  [
+                                {
+                                    "images":  [
+                                                   "assets/products/DN01/den-1.jpg",
+                                                   "assets/products/DN01/den-2.jpg",
+                                                   "assets/products/DN01/den-3.jpg",
+                                                   "assets/products/DN01/den-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/DN01/sw-den.png",
+                                    "name":  "Đen",
+                                    "slug":  "den"
+                                },
+                                {
+                                    "images":  [
+                                                   "assets/products/DN01/doman-1.jpg",
+                                                   "assets/products/DN01/doman-2.jpg",
+                                                   "assets/products/DN01/doman-3.jpg",
+                                                   "assets/products/DN01/doman-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/DN01/doman-1.jpg",
+                                    "name":  "Đỏ mận",
+                                    "slug":  "doman"
+                                },
+                                {
+                                    "images":  [
+                                                   "assets/products/DN01/trang-1.jpg",
+                                                   "assets/products/DN01/trang-2.jpg",
+                                                   "assets/products/DN01/trang-3.jpg",
+                                                   "assets/products/DN01/trang-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/DN01/trang-1.jpg",
+                                    "name":  "Trắng",
+                                    "slug":  "trang"
+                                },
+                                {
+                                    "images":  [
+                                                   "assets/products/DN01/xanhnhat-1.jpg",
+                                                   "assets/products/DN01/xanhnhat-2.jpg",
+                                                   "assets/products/DN01/xanhnhat-3.jpg",
+                                                   "assets/products/DN01/xanhnhat-4.jpg"
+                                               ],
+                                    "swatch":  "assets/products/DN01/xanhnhat-1.jpg",
+                                    "name":  "Xanh nhạt",
+                                    "slug":  "xanhnhat"
+                                }
+                            ]
+             },
+    "ATD02":  {
+                  "sizeChart":  "",
+                  "colors":  [
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD02/den-1.jpg",
+                                                    "assets/products/ATD02/den-2.jpg",
+                                                    "assets/products/ATD02/den-3.jpg",
+                                                    "assets/products/ATD02/den-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD02/sw-den.png",
+                                     "name":  "Đen",
+                                     "slug":  "den"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD02/xam-1.jpg",
+                                                    "assets/products/ATD02/xam-2.jpg",
+                                                    "assets/products/ATD02/xam-3.jpg",
+                                                    "assets/products/ATD02/xam-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD02/sw-xam.png",
+                                     "name":  "Xám tiêu",
+                                     "slug":  "xam"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD02/hong-1.jpg",
+                                                    "assets/products/ATD02/hong-2.jpg",
+                                                    "assets/products/ATD02/hong-3.jpg",
+                                                    "assets/products/ATD02/hong-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD02/sw-hong.png",
+                                     "name":  "Hồng nhạt",
+                                     "slug":  "hong"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD02/vang-1.jpg",
+                                                    "assets/products/ATD02/vang-2.jpg",
+                                                    "assets/products/ATD02/vang-3.jpg",
+                                                    "assets/products/ATD02/vang-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD02/sw-vang.png",
+                                     "name":  "Vàng bơ",
+                                     "slug":  "vang"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD02/tiffany-1.jpg",
+                                                    "assets/products/ATD02/tiffany-2.jpg",
+                                                    "assets/products/ATD02/tiffany-3.jpg",
+                                                    "assets/products/ATD02/tiffany-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD02/sw-tiffany.png",
+                                     "name":  "Xanh Tiffany",
+                                     "slug":  "tiffany"
+                                 }
+                             ]
+              },
+    "ATD04":  {
+                  "sizeChart":  "assets/products/ATD04/sizechart.jpg",
+                  "colors":  [
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD04/den-1.jpg",
+                                                    "assets/products/ATD04/den-2.jpg",
+                                                    "assets/products/ATD04/den-3.jpg",
+                                                    "assets/products/ATD04/den-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD04/sw-den.png",
+                                     "name":  "Đen",
+                                     "slug":  "den"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD04/trang-1.jpg",
+                                                    "assets/products/ATD04/trang-2.jpg",
+                                                    "assets/products/ATD04/trang-3.jpg",
+                                                    "assets/products/ATD04/trang-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD04/sw-trang.png",
+                                     "name":  "Trắng",
+                                     "slug":  "trang"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD04/hong-1.jpg",
+                                                    "assets/products/ATD04/hong-2.jpg",
+                                                    "assets/products/ATD04/hong-3.jpg",
+                                                    "assets/products/ATD04/hong-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD04/sw-hong.png",
+                                     "name":  "Hồng",
+                                     "slug":  "hong"
+                                 },
+                                 {
+                                     "images":  [
+                                                    "assets/products/ATD04/tim-1.jpg",
+                                                    "assets/products/ATD04/tim-2.jpg",
+                                                    "assets/products/ATD04/tim-3.jpg",
+                                                    "assets/products/ATD04/tim-4.jpg"
+                                                ],
+                                     "swatch":  "assets/products/ATD04/sw-tim.png",
+                                     "name":  "Tím",
+                                     "slug":  "tim"
+                                 }
+                             ]
+              }
+}
