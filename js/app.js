@@ -56,18 +56,28 @@
   function openDialog(id) {
     const d = document.getElementById(id);
     if (d && !d.open) {
+      const sx = window.scrollX, sy = window.scrollY;
       d.showModal();
       if (typeof applyLangToDom === "function") applyLangToDom();
+      window.scrollTo({ left: sx, top: sy, behavior: "instant" });
+      requestAnimationFrame(() => window.scrollTo({ left: sx, top: sy, behavior: "instant" }));
     }
   }
   function closeDialog(id) {
     const d = document.getElementById(id);
-    if (d && d.open) d.close();
+    if (d && d.open) {
+      const sx = window.scrollX, sy = window.scrollY;
+      d.close();
+      window.scrollTo({ left: sx, top: sy, behavior: "instant" });
+      requestAnimationFrame(() => window.scrollTo({ left: sx, top: sy, behavior: "instant" }));
+    }
   }
 
   // Wire light-dismiss & close buttons for all native <dialog> elements
   document.querySelectorAll("dialog").forEach(d => {
-    d.addEventListener("click", e => { if (e.target === d) d.close(); });
+    d.addEventListener("click", e => {
+      if (e.target === d) closeDialog(d.id);
+    });
   });
   document.querySelectorAll("[data-close]").forEach(btn => {
     btn.addEventListener("click", () => closeDialog(btn.dataset.close));
@@ -233,7 +243,9 @@
         media.classList.remove("story-playing");
         const imgs = getActiveImgs();
         const main = media.querySelector(".main-img");
-        if (main && imgs[0]) main.src = imgs[0];
+        if (main && imgs[0] && main.getAttribute("src") !== imgs[0]) {
+          main.src = imgs[0];
+        }
         media.querySelectorAll(".story-bar").forEach(b => b.classList.remove("done", "active"));
       }
       media._stopStory = stopStory;
@@ -244,10 +256,11 @@
         const main = media.querySelector(".main-img");
         if (!main) return;
         if (timer) { clearTimeout(timer); timer = null; }
+        imgs.forEach(src => { const pre = new Image(); pre.src = src; });
         let idx = 1;
         media.classList.add("story-playing");
         function showStep() {
-          main.src = imgs[idx];
+          if (main.getAttribute("src") !== imgs[idx]) main.src = imgs[idx];
           setBars(idx);
           timer = setTimeout(() => {
             idx++;
@@ -1851,9 +1864,9 @@
           <div>
             <div class="member-meta-grid">
               <div class="member-meta-item"><span>Email</span><strong>${esc(state.user.email)}</strong></div>
-              <div class="member-meta-item"><span>Số điện thoại</span><strong>${esc(state.user.phone)}</strong></div>
+              <div class="member-meta-item"><span>Số điện thoại</span>${state.user.phone ? `<strong>${esc(state.user.phone)}</strong>` : `<input id="accPhoneInput" type="tel" placeholder="Nhập SĐT" style="width:100%;padding:4px 8px;border:1px solid var(--vss-border);border-radius:4px;font-size:12.5px">`}</div>
               <div class="member-meta-item"><span>Giới tính</span><strong>${esc(state.user.gender || "Nữ")}</strong></div>
-              <div class="member-meta-item"><span>Ngày sinh</span><strong>${esc(state.user.dob)}</strong></div>
+              <div class="member-meta-item"><span>Ngày sinh</span>${state.user.dob ? `<strong>${esc(state.user.dob)}</strong>` : `<input id="accDobInput" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" style="width:100%;padding:4px 8px;border:1px solid var(--vss-border);border-radius:4px;font-size:12.5px">`}</div>
               <div class="member-meta-item" style="grid-column:1/-1"><span>Ngày đăng ký thành viên</span><strong>${esc(regDateDisplay)}</strong></div>
             </div>
             <div style="margin:14px 0 16px">
@@ -1912,6 +1925,10 @@
         </div>
       `;
       document.getElementById("btnSaveMeasures")?.addEventListener("click", () => {
+        const dobInput = document.getElementById("accDobInput");
+        const phoneInput = document.getElementById("accPhoneInput");
+        if (dobInput && dobInput.value.trim()) state.user.dob = dobInput.value.trim();
+        if (phoneInput && phoneInput.value.trim()) state.user.phone = phoneInput.value.trim();
         state.user.measurements = {
           height: document.getElementById("mHeight").value.trim(),
           weight: document.getElementById("mWeight").value.trim(),
@@ -1923,7 +1940,8 @@
           thigh: document.getElementById("mThigh").value.trim()
         };
         writeStore(KEYS.user, state.user);
-        toast("Đã lưu số đo cơ thể! Hệ thống sẽ tự gợi ý size trên từng sản phẩm.");
+        renderAccountView();
+        toast("Đã lưu thông tin & số đo cơ thể! Hệ thống sẽ tự gợi ý size trên từng sản phẩm.");
       });
       accView.querySelectorAll("[data-copy-voucher]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2047,6 +2065,26 @@
     writeStore(KEYS.user, state.user);
     closeDialog("authDialog");
     toast(`Chào mừng trở lại, ${found.fullName}!`);
+  });
+
+  document.getElementById("btnGoogleLogin")?.addEventListener("click", () => {
+    const gName = "Khách hàng Google";
+    const gEmail = "google.member@vsslabel.vn";
+    const gPhone = "0901234567";
+    const existing = state.members.find(m => m.email.toLowerCase() === gEmail);
+    state.user = {
+      fullName: existing?.fullName || gName,
+      email: gEmail,
+      phone: existing?.phone || gPhone,
+      dob: existing?.dob || "",
+      gender: existing?.gender || "Nữ",
+      provider: "google",
+      registeredAt: existing?.createdAt || new Date().toLocaleString("vi-VN"),
+      tier: "Standard"
+    };
+    writeStore(KEYS.user, state.user);
+    renderAccountView();
+    toast("Đăng nhập Google thành công! Vui lòng bổ sung ngày sinh & số đo.");
   });
 
   document.getElementById("registerForm").addEventListener("submit", async e => {
