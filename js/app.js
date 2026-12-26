@@ -152,10 +152,16 @@
             <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
           </button>
           <div class="card-quick-add-bar" aria-label="Thêm nhanh theo size">
-            ${p.sizes.map(sz => {
-              const oos = !isVariantAvailable(p, col.name, sz);
-              return `<button type="button" class="quick-size-pill ${oos ? "is-oos" : ""}" data-quick-size-add="${esc(p.sku)}:${esc(sz)}" ${oos ? 'disabled title="Hết hàng"' : `title="Thêm size ${esc(sz)} vào giỏ"`}>${esc(sz)}</button>`;
-            }).join("")}
+            <div class="quick-size-pills-row">
+              ${p.sizes.map(sz => {
+                const oos = !isVariantAvailable(p, col.name, sz);
+                return `<button type="button" class="quick-size-pill ${oos ? "is-oos" : ""}" data-quick-size-add="${esc(p.sku)}:${esc(sz)}" ${oos ? 'disabled title="Hết hàng"' : `title="Thêm size ${esc(sz)} vào giỏ"`}>${esc(sz)}</button>`;
+              }).join("")}
+            </div>
+            <button type="button" class="card-size-guide-btn" data-card-size-guide="${esc(p.sku)}" aria-label="Xem bảng size ${esc(p.shortName)}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg>
+              <span>Bảng size</span>
+            </button>
           </div>
         </div>
         <div class="card-swatch-row">
@@ -168,9 +174,6 @@
               </button>`;
             }).join("")}
           </div>
-          <button type="button" class="quick-bag-btn ${colSoldOut ? "btn-oos-disabled" : ""}" data-quick-add="${esc(p.sku)}" ${colSoldOut ? "disabled" : ""} aria-label="Thêm nhanh ${esc(p.shortName)} vào giỏ">
-            <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-          </button>
         </div>
         <div class="card-info">
           <a class="card-title" href="#/product/${esc(p.sku)}">${esc(p.shortName)}</a>
