@@ -195,7 +195,7 @@
           : "";
 
     return `
-      <article class="product-card" data-card-sku="${esc(p.sku)}">
+      <article class="product-card ${soldOutAll ? "is-sku-soldout" : ""}" data-card-sku="${esc(p.sku)}">
         <div class="card-media">
           <div class="story-bars" aria-hidden="true">${col.images.map(() => `<span class="story-bar"><span class="story-bar-fill"></span></span>`).join("")}</div>
           ${badgeHtml}
@@ -206,7 +206,7 @@
             <img class="main-img ${hoverImg ? "has-hover" : ""}" src="${esc(mainImg)}" alt="${esc(p.name)} - ${esc(col.name)}" loading="lazy">
             ${hoverImg ? `<img class="hover-img" src="${esc(hoverImg)}" alt="" loading="lazy">` : ""}
           </a>
-          <button type="button" class="card-mobile-bag-btn ${colSoldOut ? "btn-oos-disabled" : ""}" data-mobile-bag-toggle="${esc(p.sku)}" ${colSoldOut ? "disabled" : ""} aria-label="Chọn size thêm vào giỏ">
+          <button type="button" class="card-mobile-bag-btn ${(soldOutAll || colSoldOut) ? "btn-oos-disabled" : ""}" data-mobile-bag-toggle="${esc(p.sku)}" ${(soldOutAll || colSoldOut) ? "disabled" : ""} aria-label="Chọn size thêm vào giỏ">
             <svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
           </button>
           <div class="card-quick-add-bar" aria-label="Thêm nhanh theo size">
@@ -263,6 +263,7 @@
         p?.colors?.forEach(c => {
           if (c.images?.[0]) { const im = new Image(); im.src = c.images[0]; }
         });
+        if (p) preloadSizeChart(p);
       };
       card.addEventListener("pointerenter", preloadColors, { once: true, passive: true });
       card.addEventListener("touchstart", preloadColors, { once: true, passive: true });
@@ -296,6 +297,12 @@
             sb.classList.toggle("is-oos", oos);
             sb.disabled = oos;
           });
+          const colOos = isProductSoldOut(p) || p.sizes.every(sz => !isVariantAvailable(p, col.name, sz));
+          const mobBag = card.querySelector(".card-mobile-bag-btn");
+          if (mobBag) {
+            mobBag.classList.toggle("btn-oos-disabled", colOos);
+            mobBag.disabled = colOos;
+          }
         }
       });
     });
@@ -927,7 +934,7 @@
 
         <div class="pdp-info">
           <h1 class="pdp-title">${esc(p.shortName)}</h1>
-          <div class="pdp-sku">SKU: ${esc(p.sku)} · ${esc(window.VSS_CATEGORY_LABELS[p.category] || "")}</div>
+          <div class="pdp-sku">SKU: ${esc(p.sku)} · <span>${esc(window.VSS_CATEGORY_LABELS[p.category] || "")}</span></div>
           <div class="pdp-price tabular">${money(p.price)}</div>
 
           <div class="pdp-label-row"><strong>Màu sắc</strong><span id="pdpColorName">${esc(col.name)}</span></div>
@@ -1135,14 +1142,33 @@
       location.hash = "#/checkout";
     });
     document.getElementById("btnOpenSizeGuide").addEventListener("click", () => openSizeGuide(p));
+    preloadSizeChart(p);
   }
 
+  const SIZE_CHART_CACHE = new Map();
+  function getSizeChartSrc(p) {
+    if (!p) return "";
+    const isEn = window.VSSI18n?.getLang() === "en";
+    return (isEn && p.sizeChartEn) ? p.sizeChartEn : (p.sizeChart || p.sizeChartImg || "");
+  }
+  function preloadSizeChart(p) {
+    const src = getSizeChartSrc(p);
+    if (!src || SIZE_CHART_CACHE.has(src)) return SIZE_CHART_CACHE.get(src) || null;
+    const im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    SIZE_CHART_CACHE.set(src, im);
+    return im;
+  }
+
+  let sizeGuideReqId = 0;
   function openSizeGuide(p) {
+    const reqId = ++sizeGuideReqId;
     const isEn = window.VSSI18n?.getLang() === "en";
     document.getElementById("sizeDialogTitle").textContent = `${isEn ? "SIZE GUIDE" : "BẢNG SIZE"} — ${p ? p.shortName : "VSS LABEL"}`;
     const body = document.getElementById("sizeDialogBody");
     const scEn = p && p.sizeChartEn;
-    const scSrc = isEn && scEn ? scEn : (p && (p.sizeChart || p.sizeChartImg));
+    const scSrc = getSizeChartSrc(p);
     if (scSrc) {
       const isBottom = p && p.category === "quan";
       const enKeyHtml = (isEn && !scEn) ? `
@@ -1153,9 +1179,9 @@
               ? `<div><strong>Dài quần:</strong> Length</div>
                  <div><strong>Ngang eo:</strong> Waist Width</div>
                  <div><strong>Ngang mông:</strong> Hip Width</div>
-                 <div><strong>Rộng ống:</strong> Leg Opening</div>
-                 <div><strong>Vòng eo dưới rốn:</strong> Low Waist (5cm below navel)</div>
-                 <div><strong>Cân nặng (kg):</strong> Weight (kg)</div>`
+                 <div><strong>Rộng ống / Lai quần:</strong> Leg Opening</div>
+                 <div><strong>Eo dưới rốn:</strong> Low Waist (below navel)</div>
+                 <div><strong>Vòng đùi:</strong> Thigh</div>`
               : `<div><strong>Ngang ngực:</strong> Chest Width</div>
                  <div><strong>Dài áo / Dài đầm:</strong> Length</div>
                  <div><strong>Vòng ngực:</strong> Bust</div>
@@ -1171,7 +1197,28 @@
             <strong>* Please note:</strong> Measurements may vary by ±1–2 cm due to mass production; studio lighting may cause a 5–10% color difference across screens.
           </div>
         </div>` : "";
-      body.innerHTML = `<img src="${esc(scSrc)}" alt="${isEn ? "Size guide" : "Bảng size"} ${esc(p.shortName)}" style="width:100%;height:auto;border:1px solid var(--vss-border);display:block">${enKeyHtml}`;
+      const showNow = () => {
+        if (reqId !== sizeGuideReqId) return;
+        body.innerHTML = `<div class="size-chart-frame"><img src="${esc(scSrc)}" alt="${isEn ? "Size guide" : "Bảng size"} ${esc(p.shortName)}" decoding="sync"></div>${enKeyHtml}`;
+        openDialog("sizeDialog");
+      };
+      const cached = preloadSizeChart(p);
+      if (cached && cached.complete && cached.naturalWidth > 0) {
+        showNow();
+      } else if (cached) {
+        let opened = false;
+        const done = () => { if (!opened) { opened = true; showNow(); } };
+        if (typeof cached.decode === "function") {
+          cached.decode().then(done).catch(done);
+        } else {
+          cached.addEventListener("load", done, { once: true });
+          cached.addEventListener("error", done, { once: true });
+        }
+        setTimeout(done, 420);
+      } else {
+        showNow();
+      }
+      return;
     } else {
       body.innerHTML = `
         <p style="font-size:13px;color:var(--vss-muted);margin-top:0">${isEn ? "Standard VSS LABEL body-fit reference measurements (tolerance ±1–2 cm)." : "Thông số tham khảo chuẩn body-fit VSS LABEL (sai số cho phép ±1–2cm)."}</p>
@@ -2083,7 +2130,9 @@
       accView.classList.remove("hidden");
       const memberRec = state.members.find(m => m.email.toLowerCase() === (state.user.email || "").toLowerCase());
       const welcomeMail = window.VSSEmail.loadLog().find(m => m.type === "welcome" && m.to.toLowerCase() === (state.user.email || "").toLowerCase());
-      const regDateDisplay = state.user.registeredAt || memberRec?.createdAt || welcomeMail?.createdAt || new Date().toLocaleDateString("vi-VN");
+      const rawRegDate = state.user.registeredAt || memberRec?.createdAt || welcomeMail?.createdAt || new Date().toLocaleDateString("vi-VN");
+      const dateMatch = String(rawRegDate).match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+      const regDateDisplay = dateMatch ? dateMatch[1] : String(rawRegDate).split(/\s+/).pop();
       const vUses = readStore("vss_voucher_uses", {});
       const vouchersHtml = Object.entries(CFG.vouchers).map(([code, v]) => {
         const used = vUses[code] || 0;
@@ -2100,6 +2149,8 @@
       const tierDisplay = rawTier === "Standard" ? "Tiêu chuẩn" : rawTier;
       const voucherCount = Object.keys(CFG.vouchers).length;
       const hasMissingProfile = !state.user.dob || !state.user.phone;
+      const isEnLang = window.VSSI18n?.getLang() === "en";
+      const guideImgSrc = isEnLang ? "assets/brand/body-guide-en.png" : "assets/brand/body-guide-vi.png";
       accView.innerHTML = `
         <div class="member-panel" data-member-panel="main">
           <div class="member-profile-head">
@@ -2120,7 +2171,7 @@
           <div class="member-menu-list">
             <button type="button" class="member-menu-row" data-member-open="vouchers">
               <div>
-                <span>VOUCHER CỦA TÔI (${voucherCount})</span>
+                <span><span>VOUCHER CỦA TÔI</span> (${voucherCount})</span>
                 <small>Xem mã ưu đãi &amp; sao chép nhanh</small>
               </div>
               <span style="font-size:18px">›</span>
@@ -2147,50 +2198,7 @@
           <button type="button" class="member-sub-back" data-member-back>← Quay lại · SỐ ĐO CƠ THỂ</button>
           <div class="bm-sub-layout">
             <div class="bm-guide-card">
-              <svg class="bm-guide-svg" viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg" aria-label="Hướng dẫn vị trí đo cơ thể">
-                <rect width="420" height="360" fill="#FFFFFF"/>
-                <image href="assets/brand/body-guide-model.png" x="90" y="0" width="240" height="360" preserveAspectRatio="xMidYMid meet"/>
-                <!-- Subtle vertical center axis -->
-                <line x1="210" y1="18" x2="210" y2="346" stroke="#B8B8B8" stroke-width="0.9" stroke-dasharray="4,3"/>
-                <!-- 1. NGỰC (Bust) -->
-                <line x1="6" y1="115" x2="255" y2="115" stroke="#B81D24" stroke-width="1.2" stroke-dasharray="3.5,2.5"/>
-                <polygon points="165,115 170,112.5 170,117.5" fill="#B81D24"/>
-                <polygon points="255,115 250,112.5 250,117.5" fill="#B81D24"/>
-                <text x="6" y="109" font-size="11" fill="#B81D24" font-weight="700" letter-spacing="0.04em">1. NGỰC</text>
-                <!-- 2. BẮP TAY (Arm) -->
-                <line x1="259" y1="126" x2="414" y2="126" stroke="#B81D24" stroke-width="1.2" stroke-dasharray="3.5,2.5"/>
-                <polygon points="259,126 264,123.5 264,128.5" fill="#B81D24"/>
-                <polygon points="281,126 276,123.5 276,128.5" fill="#B81D24"/>
-                <text x="414" y="120" text-anchor="end" font-size="11" fill="#B81D24" font-weight="700" letter-spacing="0.04em">2. BẮP TAY</text>
-                <!-- 3. EO (Waist) -->
-                <line x1="6" y1="169" x2="240" y2="169" stroke="#B81D24" stroke-width="1.2" stroke-dasharray="3.5,2.5"/>
-                <polygon points="180,169 185,166.5 185,171.5" fill="#B81D24"/>
-                <polygon points="240,169 235,166.5 235,171.5" fill="#B81D24"/>
-                <text x="6" y="163" font-size="11" fill="#B81D24" font-weight="700" letter-spacing="0.04em">3. EO</text>
-                <!-- 4. HÔNG (High Hip) -->
-                <line x1="163" y1="209" x2="414" y2="209" stroke="#B81D24" stroke-width="1.2" stroke-dasharray="3.5,2.5"/>
-                <polygon points="163,209 168,206.5 168,211.5" fill="#B81D24"/>
-                <polygon points="256,209 251,206.5 251,211.5" fill="#B81D24"/>
-                <text x="414" y="203" text-anchor="end" font-size="11" fill="#B81D24" font-weight="700" letter-spacing="0.04em">4. HÔNG</text>
-                <!-- 5. MÔNG (Full Hip) -->
-                <line x1="6" y1="252" x2="263" y2="252" stroke="#B81D24" stroke-width="1.2" stroke-dasharray="3.5,2.5"/>
-                <polygon points="156,252 161,249.5 161,254.5" fill="#B81D24"/>
-                <polygon points="263,252 258,249.5 258,254.5" fill="#B81D24"/>
-                <text x="6" y="246" font-size="11" fill="#B81D24" font-weight="700" letter-spacing="0.04em">5. MÔNG</text>
-                <!-- 6. ĐÙI (Thigh) -->
-                <line x1="214" y1="295" x2="414" y2="295" stroke="#B81D24" stroke-width="1.2" stroke-dasharray="3.5,2.5"/>
-                <polygon points="214,295 219,292.5 219,297.5" fill="#B81D24"/>
-                <polygon points="259,295 254,292.5 254,297.5" fill="#B81D24"/>
-                <text x="414" y="289" text-anchor="end" font-size="11" fill="#B81D24" font-weight="700" letter-spacing="0.04em">6. ĐÙI</text>
-              </svg>
-              <div class="bm-guide-notes" style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;text-align:left">
-                <div><strong>1. Ngực:</strong> Vòng ngực đầy nhất</div>
-                <div><strong>2. Bắp tay:</strong> Dưới nách 5cm</div>
-                <div><strong>3. Eo:</strong> Thắt eo nhỏ nhất</div>
-                <div><strong>4. Hông:</strong> Dưới rốn 5cm</div>
-                <div><strong>5. Mông:</strong> Vòng mông đầy nhất</div>
-                <div><strong>6. Đùi:</strong> Dưới đáy 3cm</div>
-              </div>
+              <img id="bmGuideImg" class="bm-guide-img" src="${guideImgSrc}" alt="Hướng dẫn vị trí đo cơ thể">
             </div>
             <div class="body-measure-grid">
               <div class="bm-field"><label for="mHeight">Chiều cao (cm)</label><input id="mHeight" type="number" placeholder="VD: 164" value="${esc(state.user.measurements?.height || "")}"></div>
@@ -2735,6 +2743,11 @@
   // Language switcher: VI / EN in-place without page jump or closing menu
   function applyLangToDom() {
     window.VSSI18n?.apply(document.body);
+    const bmImg = document.getElementById("bmGuideImg");
+    if (bmImg) {
+      const nextSrc = window.VSSI18n?.getLang() === "en" ? "assets/brand/body-guide-en.png" : "assets/brand/body-guide-vi.png";
+      if (bmImg.getAttribute("src") !== nextSrc) bmImg.setAttribute("src", nextSrc);
+    }
   }
   function switchLanguage(next) {
     if (window.VSSI18n?.getLang() === next) return;

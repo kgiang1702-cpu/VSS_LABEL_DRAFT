@@ -114,7 +114,10 @@ window.VSSI18n = (() => {
     "SẢN PHẨM ƯA THÍCH": "WISHLIST",
     "Tiêu chuẩn": "Standard",
     "VOUCHER CỦA TÔI": "MY VOUCHERS",
+    "Xem mã ưu đãi & sao chép nhanh": "View promo codes & quick copy",
     "SỐ ĐO CƠ THỂ & GỢI Ý SIZE": "BODY MEASUREMENTS & SIZE FIT",
+    "Cập nhật số đo để AI tự gợi ý size chuẩn": "Update measurements for AI size fit",
+    "LƯU THÔNG TIN": "SAVE INFO",
     "← Quay lại · VOUCHER": "← Back · VOUCHERS",
     "← Quay lại · SỐ ĐO CƠ THỂ": "← Back · BODY MEASUREMENTS",
     "← Quay lại · CỬA HÀNG": "← Back · SHOP",
@@ -408,7 +411,12 @@ window.VSSI18n = (() => {
     "Vải Interlock dày dặn, giữ ấm tốt. Áo sweater tay dài form rộng.": "Heavyweight Interlock knit. Cozy relaxed-fit sweater.",
     "Nỉ cotton dày dặn, đứng dáng. Áo sweater tay dài năng động.": "Structured cotton fleece. Everyday relaxed sweater.",
     "Nỉ cotton mềm mịn, bền màu. Áo sweater tay dài cơ bản.": "Soft colorfast cotton fleece. Classic crewneck sweater.",
-    "Nỉ cotton dày dặn, giữ phom. Áo sweater tay dài unisex.": "Heavyweight cotton fleece. Unisex relaxed-fit sweater."
+    "Nỉ cotton dày dặn, giữ phom. Áo sweater tay dài unisex.": "Heavyweight cotton fleece. Unisex relaxed-fit sweater.",
+    "Nỉ 2 da bề mặt vải mềm mịn, ít xù, co giãn nhẹ": "300gsm double-faced fleece, smooth low-pill finish, light stretch",
+    "Quần loe cạp trễ tôn dáng, có dây rút điều chỉnh linh hoạt": "Low-rise flared pants with adjustable tonal drawstring",
+    "Chất liệu Nỉ 2 da 300gsm bề mặt mềm mịn, ít xù, độ dày vừa phải mặc quanh năm.": "300gsm double-faced fleece with a soft, low-pill surface and all-season midweight drape.",
+    "Form quần suông ôm nhẹ, ống loe vừa phải giúp kéo dài tỷ lệ đôi chân thanh thoát.": "Gently sculpted leg with a balanced flare cut to elongate your proportions.",
+    "Thiết kế cạp trễ tôn dáng kèm dây rút bản tròn cùng màu dễ điều chỉnh thành cạp cao.": "Flattering low-rise waist with a soft tonal drawstring that easily adjusts to high-rise."
   };
 
   const PARTIAL_RULES = [
@@ -419,6 +427,8 @@ window.VSSI18n = (() => {
     [/SẢN PHẨM ƯA THÍCH/, "WISHLIST"],
     [/SẢN PHẨM ĐÃ ĐẶT/, "ORDERED ITEMS"],
     [/CHI TIẾT ĐƠN HÀNG/, "ORDER DETAILS"],
+    [/^VOUCHER CỦA TÔI\b/, "MY VOUCHERS"],
+    [/Khách hàng Google/g, "Google Member"],
     [/^Xin chào,/, "Hello,"],
     [/^Đơn đang giao/, "In Transit"],
     [/^Lịch sử đơn hàng — Đã nhận/, "Order History — Delivered"],

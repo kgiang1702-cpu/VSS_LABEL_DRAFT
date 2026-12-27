@@ -240,6 +240,34 @@ window.VSS_PRODUCTS = [
       { slug: "trang", name: "Trắng", swatch: "assets/products/DN01/trang-1.jpg", images: ["assets/products/DN01/trang-1.jpg", "assets/products/DN01/trang-2.jpg", "assets/products/DN01/trang-3.jpg", "assets/products/DN01/trang-4.jpg"] },
       { slug: "xanhnhat", name: "Xanh nhạt", swatch: "assets/products/DN01/xanhnhat-1.jpg", images: ["assets/products/DN01/xanhnhat-1.jpg", "assets/products/DN01/xanhnhat-2.jpg", "assets/products/DN01/xanhnhat-3.jpg", "assets/products/DN01/xanhnhat-4.jpg"] }
     ]
+  },
+  {
+    sku: "QD01",
+    releaseOrder: 1,
+    name: "QUẦN DÀI / HAZY PANTS (QD01)",
+    shortName: "HAZY PANTS (QD01)",
+    category: "quan",
+    group: "quan",
+    price: 159000,
+    badges: [],
+    isNew: true,
+    isBestSeller: false,
+    material: "Nỉ 2 da bề mặt vải mềm mịn, ít xù, co giãn nhẹ",
+    form: "Quần loe cạp trễ tôn dáng, có dây rút điều chỉnh linh hoạt",
+    sizes: ["S", "M", "L", "XL"],
+    sizeChartImg: "assets/products/QD01/sizechart.png",
+    modelInfo: "1m62 - 44kg, 80 - 58 - 89",
+    description: [
+      "Chất liệu Nỉ 2 da 300gsm bề mặt mềm mịn, ít xù, độ dày vừa phải mặc quanh năm.",
+      "Form quần suông ôm nhẹ, ống loe vừa phải giúp kéo dài tỷ lệ đôi chân thanh thoát.",
+      "Thiết kế cạp trễ tôn dáng kèm dây rút bản tròn cùng màu dễ điều chỉnh thành cạp cao."
+    ],
+    colors: [
+      { slug: "trang", name: "Trắng", swatch: "assets/products/QD01/sw-trang.jpg", images: ["assets/products/QD01/trang-1.jpg", "assets/products/QD01/trang-2.jpg", "assets/products/QD01/trang-studio.jpg"] },
+      { slug: "den", name: "Đen", swatch: "assets/products/QD01/sw-den.jpg", images: ["assets/products/QD01/den-1.jpg"] },
+      { slug: "xamtrang", name: "Xám Trắng", swatch: "assets/products/QD01/sw-xamtrang.jpg", images: ["assets/products/QD01/xamtrang-1.jpg"] },
+      { slug: "xamtieu", name: "Xám Tiêu", swatch: "assets/products/QD01/sw-xamtieu.jpg", images: ["assets/products/QD01/xamtieu-1.jpg"] }
+    ]
   }
 ];
 
@@ -319,7 +347,8 @@ window.VSS_POLICIES = {
     AY01: "assets/products/AY01/sizechart.png",
     AHD02: "assets/products/AHD02/sizechart.png",
     ATL01: "assets/products/ATL01/sizechart.png",
-    ATL03: "assets/products/ATL03/sizechart.png"
+    ATL03: "assets/products/ATL03/sizechart.png",
+    QD01: "assets/products/QD01/sizechart.png"
   };
 
   // Per-SKU stretch & exact measurement thresholds (max body measurement for snug fit per size)
@@ -340,6 +369,7 @@ window.VSS_POLICIES = {
     AY01:  { stretch: "high", maxBust: { S: 82, M: 86, L: 90, XL: 94 }, maxWaist: { S: 64, M: 68, L: 72, XL: 76 } },
     AY02:  { stretch: "high", maxBust: { S: 82, M: 86, L: 90 }, maxWaist: { S: 64, M: 68, L: 72 } },
     QS03:  { stretch: "low", maxWaist: { XS: 62, S: 65, M: 69, L: 73, XL: 77 }, maxLowWaist: { XS: 72, S: 76, M: 80, L: 84, XL: 88 }, maxHip: { XS: 85, S: 89, M: 93, L: 97, XL: 101 }, maxThigh: { XS: 49, S: 52, M: 55, L: 58, XL: 61 } },
+    QD01:  { stretch: "medium", maxLowWaist: { S: 70, M: 74, L: 78, XL: 82 }, maxHip: { S: 90, M: 94, L: 98, XL: 102 }, maxThigh: { S: 50, M: 52, L: 54, XL: 56 } },
     DN01:  { stretch: "medium", maxBust: { S: 82, M: 86, L: 90 }, maxWaist: { S: 64, M: 68, L: 72 }, maxHip: { S: 88, M: 92, L: 96 } }
   };
 
@@ -382,11 +412,11 @@ window.VSS_POLICIES = {
     return map;
   }
 
-  // 1. Enrich existing 9 products with real sizeChart, SKU_SPECS, and live Haravan sizes/price/stockMap
+  // 1. Enrich existing products with real sizeChart, SKU_SPECS, and live Haravan sizes/price/stockMap
   list.forEach(p => {
     if (SIZE_CHART_FILES[p.sku]) {
       p.sizeChart = SIZE_CHART_FILES[p.sku];
-      p.sizeChartEn = SIZE_CHART_FILES[p.sku].replace(/sizechart\.png$/, "sizechart-en.png");
+      p.sizeChartEn = p.sku === "QD01" ? "" : SIZE_CHART_FILES[p.sku].replace(/sizechart\.png$/, "sizechart-en.png");
     }
     p.sizeSpec = SKU_SPECS[p.sku] || { stretch: "high", maxBust: { S: 82, M: 86, L: 90 }, maxWaist: { S: 64, M: 68, L: 72 } };
     const lv = live[p.sku];

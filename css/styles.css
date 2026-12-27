@@ -563,10 +563,18 @@ html, body { overflow-x: clip; touch-action: manipulation; }
 .size-pill-sm.active { border-color: var(--vss-ink); background: var(--vss-ink); color: var(--vss-cream); }
 .size-pill-sm.is-oos, .size-btn.is-oos {
   position: relative;
-  opacity: 0.42;
+  opacity: 0.46;
   color: #888;
-  background: linear-gradient(to top left, transparent calc(50% - 0.8px), #999 50%, transparent calc(50% + 0.8px)), #F6F6F6;
+  background: #F7F7F7;
   cursor: not-allowed;
+  overflow: hidden;
+}
+.size-pill-sm.is-oos::after, .size-btn.is-oos::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: linear-gradient(to top left, transparent calc(50% - 0.85px), #231F20 50%, transparent calc(50% + 0.85px));
+  pointer-events: none;
 }
 .swatch-btn.is-oos {
   position: relative;
@@ -584,17 +592,45 @@ html, body { overflow-x: clip; touch-action: manipulation; }
   position: absolute;
   top: 10px;
   left: 10px;
-  z-index: 4;
-  background: #111111;
+  z-index: 6;
+  background: rgba(24, 24, 24, 0.82);
   color: #FFFFFF;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   padding: 4px 8px;
   text-transform: uppercase;
 }
-.btn-oos-disabled {
+/* Full-SKU sold-out card: faded frame, image & bag while keeping heart button full-opacity & clickable */
+.product-card.is-sku-soldout .card-media {
+  border: 1px solid #EAE6E2;
+  background: #FAF9F7;
+}
+.product-card.is-sku-soldout .card-media > a img {
   opacity: 0.48;
+  filter: grayscale(24%) saturate(0.74);
+  transition: opacity 0.25s ease;
+}
+.product-card.is-sku-soldout .card-mobile-bag-btn {
+  opacity: 0.3;
+  border-color: rgba(114, 24, 38, 0.35);
+  pointer-events: none;
+}
+.product-card.is-sku-soldout .card-mobile-bag-btn svg {
+  stroke: rgba(114, 24, 38, 0.45);
+}
+.product-card.is-sku-soldout .card-wish {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  filter: none !important;
+  z-index: 9;
+}
+.product-card.is-sku-soldout .card-title,
+.product-card.is-sku-soldout .card-price {
+  opacity: 0.72;
+}
+.btn-oos-disabled {
+  opacity: 0.38;
   cursor: not-allowed !important;
   pointer-events: none;
 }
@@ -2436,10 +2472,20 @@ dialog.modal-top {
   border-color: var(--vss-ink);
 }
 .quick-size-pill.is-oos {
-  opacity: 0.45;
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
+  position: relative;
+  opacity: 0.46;
+  color: #888;
+  background: #F6F6F6;
+  text-decoration: none;
   cursor: not-allowed;
+  overflow: hidden;
+}
+.quick-size-pill.is-oos::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: linear-gradient(to top left, transparent calc(50% - 0.85px), #231F20 50%, transparent calc(50% + 0.85px));
+  pointer-events: none;
 }
 .card-mobile-bag-btn {
   display: none;
@@ -2562,7 +2608,7 @@ dialog.modal-top {
   width: 100%;
   height: 30px;
   padding: 0 8px;
-  border: 1px solid var(--vss-border);
+  border: 1px solid #DCD7D2;
   border-radius: 3px;
   background: var(--vss-white);
   color: var(--vss-ink);
@@ -2576,8 +2622,9 @@ dialog.modal-top {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: border-color 0.15s ease;
 }
-.cart-dd-trigger:hover, .cart-dd.open .cart-dd-trigger { border-color: var(--vss-ink); }
+.cart-dd-trigger:hover, .cart-dd.open .cart-dd-trigger { border-color: #B4AEA8; }
 .cart-dd-trigger span { overflow: hidden; text-overflow: ellipsis; }
 .cart-dd-menu {
   position: absolute;
@@ -2588,9 +2635,9 @@ dialog.modal-top {
   max-height: 180px;
   overflow-y: auto;
   background: var(--vss-white);
-  border: 1px solid var(--vss-ink);
-  border-radius: 2px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+  border: 1px solid #CFC9C3;
+  border-radius: 3px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -2640,7 +2687,7 @@ dialog.modal-top {
   width: 100%;
   height: 36px;
   padding: 0 11px;
-  border: 1px solid var(--vss-border);
+  border: 1px solid #DCD7D2;
   border-radius: 4px;
   background: var(--vss-white);
   color: var(--vss-ink);
@@ -2654,8 +2701,9 @@ dialog.modal-top {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: border-color 0.15s ease;
 }
-.vss-dd-trigger:hover, .vss-dd.open .vss-dd-trigger { border-color: var(--vss-ink); }
+.vss-dd-trigger:hover, .vss-dd.open .vss-dd-trigger { border-color: #B4AEA8; }
 .vss-dd-trigger span { overflow: hidden; text-overflow: ellipsis; }
 .vss-dd-menu {
   position: absolute;
@@ -2666,9 +2714,9 @@ dialog.modal-top {
   max-height: 230px;
   overflow-y: auto;
   background: var(--vss-white);
-  border: 1px solid var(--vss-ink);
-  border-radius: 3px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+  border: 1px solid #CFC9C3;
+  border-radius: 4px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
   z-index: 60;
   display: flex;
   flex-direction: column;
@@ -2756,10 +2804,30 @@ dialog.modal-top {
   padding: 10px 8px;
   text-align: center;
 }
-.bm-guide-svg {
+.bm-guide-svg, .bm-guide-img {
   width: 100%;
-  max-width: 340px;
+  max-width: 440px;
   height: auto;
   display: block;
   margin: 0 auto;
+  border-radius: 4px;
+}
+
+/* Instant, zero-flash Size Guide modal */
+#sizeDialog {
+  transition: opacity 0.14s ease;
+}
+#sizeDialogBody .size-chart-frame {
+  width: 100%;
+  min-height: min(360px, 55dvh);
+  background: #FFFFFF;
+  border: 1px solid var(--vss-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#sizeDialogBody .size-chart-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
