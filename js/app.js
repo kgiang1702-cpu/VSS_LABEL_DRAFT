@@ -102,22 +102,24 @@
 
   function bindVssDropdowns(root, onChange) {
     root.querySelectorAll("[data-vss-dd]").forEach(dd => {
+      if (dd.dataset.ddBound === "1") return;
+      dd.dataset.ddBound = "1";
       const inp = dd.querySelector('input[type="hidden"]');
       const trigger = dd.querySelector("[data-vss-dd-toggle]");
       const labelEl = dd.querySelector("[data-vss-dd-label]");
       const menu = dd.querySelector(".vss-dd-menu");
       trigger?.addEventListener("click", e => {
+        e.preventDefault();
         e.stopPropagation();
-        const wasHidden = menu.classList.contains("hidden");
-        document.querySelectorAll(".vss-dd-menu").forEach(m => m.classList.add("hidden"));
-        document.querySelectorAll(".vss-dd.open").forEach(w => w.classList.remove("open"));
-        if (wasHidden) {
-          menu.classList.remove("hidden");
-          dd.classList.add("open");
-        }
+        const willOpen = menu.classList.contains("hidden");
+        document.querySelectorAll(".vss-dd-menu").forEach(m => { if (m !== menu) m.classList.add("hidden"); });
+        document.querySelectorAll(".vss-dd.open").forEach(w => { if (w !== dd) w.classList.remove("open"); });
+        menu.classList.toggle("hidden", !willOpen);
+        dd.classList.toggle("open", willOpen);
       });
       dd.querySelectorAll("[data-vss-dd-opt]").forEach(opt => {
         opt.addEventListener("click", e => {
+          e.preventDefault();
           e.stopPropagation();
           const val = opt.dataset.vssDdOpt;
           if (inp) inp.value = val;
@@ -441,19 +443,25 @@
         const media = btn.closest(".card-media");
         btn.dataset.confirming = "1";
         const origHtml = btn.innerHTML;
-        btn.classList.add("is-added-check");
-        btn.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>`;
+        btn.classList.add("is-loading");
+        btn.innerHTML = `<span class="vss-mini-spinner" aria-hidden="true"></span>`;
         if (media) media.classList.add("is-confirming");
         addToCart(p, sel.colorIdx, sz, 1, true);
+        // Step 1: 0.3s thin loading ring -> Step 2: 0.5s refined thin tick SIMULTANEOUSLY with cart toast popup
         setTimeout(() => {
-          btn.innerHTML = origHtml;
-          btn.classList.remove("is-added-check");
-          delete btn.dataset.confirming;
-          if (media) {
-            media.classList.remove("is-confirming");
-            media.classList.remove("quick-size-open");
-          }
+          btn.classList.remove("is-loading");
+          btn.classList.add("is-added-check");
+          btn.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>`;
           showMiniCartToast(p, col, sz);
+          setTimeout(() => {
+            btn.innerHTML = origHtml;
+            btn.classList.remove("is-added-check");
+            delete btn.dataset.confirming;
+            if (media) {
+              media.classList.remove("is-confirming");
+              media.classList.remove("quick-size-open");
+            }
+          }, 500);
         }, 300);
       });
     });
@@ -505,21 +513,29 @@
         <div style="color:var(--vss-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.shortName)} · ${esc(col.name)} / ${esc(size)}</div>
         <button type="button" id="miniToastOpenCart" style="margin-top:4px;font-size:12px;font-weight:600;color:var(--vss-wine);text-decoration:underline">Xem giỏ hàng ›</button>
       </div>
+      <button type="button" class="mini-cart-toast-close" id="miniToastClose" aria-label="Đóng thông báo">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+      </button>
     `;
     el.classList.remove("hidden", "is-visible");
     void el.offsetWidth;
     requestAnimationFrame(() => el.classList.add("is-visible"));
-    document.getElementById("miniToastOpenCart")?.addEventListener("click", () => {
+    const hideToast = () => {
+      clearTimeout(miniToastTimer);
       el.classList.remove("is-visible");
       el.classList.add("hidden");
+    };
+    document.getElementById("miniToastClose")?.addEventListener("click", e => {
+      e.stopPropagation();
+      hideToast();
+    });
+    document.getElementById("miniToastOpenCart")?.addEventListener("click", () => {
+      hideToast();
       renderCartDrawer();
       openDialog("cartDialog");
     });
     clearTimeout(miniToastTimer);
-    miniToastTimer = setTimeout(() => {
-      el.classList.remove("is-visible");
-      el.classList.add("hidden");
-    }, 3200);
+    miniToastTimer = setTimeout(hideToast, 3200);
   }
 
   function addToCart(p, colorIdx, size, qty, suppressToast = false) {
@@ -627,18 +643,19 @@
 
   function bindCartItemEvents(container, afterChange) {
     container.querySelectorAll("[data-cart-dd-toggle]").forEach(btn => {
+      if (btn.dataset.ddBound === "1") return;
+      btn.dataset.ddBound = "1";
       btn.addEventListener("click", e => {
+        e.preventDefault();
         e.stopPropagation();
         const dd = btn.closest("[data-cart-dd]");
         const menu = dd?.querySelector(".cart-dd-menu");
         if (!menu) return;
-        const wasHidden = menu.classList.contains("hidden");
-        container.querySelectorAll(".cart-dd-menu").forEach(m => m.classList.add("hidden"));
-        container.querySelectorAll(".cart-dd").forEach(d => d.classList.remove("open"));
-        if (wasHidden) {
-          menu.classList.remove("hidden");
-          dd.classList.add("open");
-        }
+        const willOpen = menu.classList.contains("hidden");
+        container.querySelectorAll(".cart-dd-menu").forEach(m => { if (m !== menu) m.classList.add("hidden"); });
+        container.querySelectorAll(".cart-dd").forEach(d => { if (d !== dd) d.classList.remove("open"); });
+        menu.classList.toggle("hidden", !willOpen);
+        dd.classList.toggle("open", willOpen);
       });
     });
     container.querySelectorAll("[data-cart-color-opt]").forEach(opt => {
@@ -833,17 +850,16 @@
             ${renderVssDropdown("sfPrice", "Lọc giá", priceOptions, "")}
             <div class="grid-toggle-group" aria-label="Chuyển bố cục lưới">
               <button type="button" class="grid-toggle-btn" id="btnGridCompact" title="Lưới lớn" aria-label="Lưới lớn">
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <rect x="1.5" y="2" width="5.5" height="12" rx="1"/>
-                  <rect x="9" y="2" width="5.5" height="12" rx="1"/>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="2.5" y="2.5" width="11" height="11"/>
                 </svg>
               </button>
               <button type="button" class="grid-toggle-btn active" id="btnGridDefault" title="Lưới nhiều cột" aria-label="Lưới nhiều cột">
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="0.8"/>
-                  <rect x="9" y="1.5" width="5.5" height="5.5" rx="0.8"/>
-                  <rect x="1.5" y="9" width="5.5" height="5.5" rx="0.8"/>
-                  <rect x="9" y="9" width="5.5" height="5.5" rx="0.8"/>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="2" y="2" width="5.2" height="5.2"/>
+                  <rect x="8.8" y="2" width="5.2" height="5.2"/>
+                  <rect x="2" y="8.8" width="5.2" height="5.2"/>
+                  <rect x="8.8" y="8.8" width="5.2" height="5.2"/>
                 </svg>
               </button>
             </div>
@@ -2138,12 +2154,7 @@
         const job = enNow && rawJob.en ? { ...rawJob, ...rawJob.en } : rawJob;
         document.getElementById("jobDialogTitle").textContent = job.title.toUpperCase();
         document.getElementById("jobDialogBody").innerHTML = `
-          <div class="job-meta-banner">
-            <div><strong>${enNow ? "Department:" : "Bộ phận:"}</strong> ${esc(job.dept)}</div>
-            <div><strong>${enNow ? "Compensation:" : "Mức lương:"}</strong> <span style="color:var(--vss-wine);font-weight:700">${esc(job.salary)}</span></div>
-            <div><strong>${enNow ? "Schedule:" : "Thời gian:"}</strong> ${esc(job.type)}</div>
-            <div><strong>${enNow ? "Location:" : "Địa điểm:"}</strong> ${enNow ? "24–26 Street No. 9 (Huong Lo 5), An Lac Ward, Binh Tan, HCMC" : "24–26 Đường số 9 (KDC Hương Lộ 5), P. An Lạc, Bình Tân, TP.HCM"}</div>
-          </div>
+          <div class="job-dept-sub"><strong>${enNow ? "Department:" : "Bộ phận:"}</strong> ${esc(job.dept)}</div>
           <div class="job-modal-grid">
             <div class="job-modal-col">
               <h3>${enNow ? "1. Job Description" : "1. Mô tả công việc"}</h3>
@@ -2158,6 +2169,11 @@
                 <li>${enNow ? "Performance bonuses, holiday/birthday gifts, and exclusive VSS LABEL staff discounts." : "Thưởng hiệu suất, lễ Tết, sinh nhật và chính sách ưu đãi mua hàng nội bộ VSS LABEL."}</li>
                 <li>${enNow ? "Young, transparent workplace with clear career progression." : "Môi trường làm việc trẻ trung, minh bạch, có lộ trình phát triển rõ ràng."}</li>
               </ul>
+              <div class="job-meta-plain">
+                <div><strong>${enNow ? "Compensation:" : "Mức lương:"}</strong> <span style="color:var(--vss-wine);font-weight:700">${esc(job.salary)}</span></div>
+                <div><strong>${enNow ? "Schedule:" : "Thời gian:"}</strong> ${esc(job.type)}</div>
+                <div><strong>${enNow ? "Location:" : "Địa điểm:"}</strong> ${enNow ? "24–26 Street No. 9 (Huong Lo 5), An Lac Ward, Binh Tan, HCMC" : "24–26 Đường số 9 (KDC Hương Lộ 5), P. An Lạc, Bình Tân, TP.HCM"}</div>
+              </div>
               <div class="job-apply-card">
                 <h3 style="margin-bottom:6px">${enNow ? "4. How to Apply" : "4. Cách thức ứng tuyển"}</h3>
                 <p style="margin:0 0 12px">${enNow
@@ -2223,7 +2239,7 @@
       const tierDisplay = rawTier === "Standard" ? "Tiêu chuẩn" : rawTier;
       const voucherCount = Object.keys(CFG.vouchers).length;
       const isEnLang = window.VSSI18n?.getLang() === "en";
-      const guideImgSrc = isEnLang ? "assets/brand/body-guide-en.png" : "assets/brand/body-guide-vi.png";
+      const guideImgSrc = isEnLang ? "assets/brand/body-guide-en.png?v=4.8" : "assets/brand/body-guide-vi.png?v=4.8";
       let isEditingInfo = !state.user.dob || !state.user.phone;
       let draftGender = state.user.gender || "Nữ";
 
@@ -2277,7 +2293,7 @@
               <div class="bm-field"><label for="mBust">1. Vòng ngực (cm)</label><input id="mBust" type="number" placeholder="VD: 84" value="${esc(state.user.measurements?.bust || "")}"></div>
               <div class="bm-field"><label for="mArm">2. Bắp tay (cm)</label><input id="mArm" type="number" placeholder="VD: 25" value="${esc(state.user.measurements?.arm || "")}"></div>
               <div class="bm-field"><label for="mWaist">3. Vòng eo (cm)</label><input id="mWaist" type="number" placeholder="VD: 64" value="${esc(state.user.measurements?.waist || "")}"></div>
-              <div class="bm-field"><label for="mLowWaist">4. Vòng hông (cm)</label><input id="mLowWaist" type="number" placeholder="VD: 76" value="${esc(state.user.measurements?.lowWaist || "")}"></div>
+              <div class="bm-field"><label for="mLowWaist">4. Eo dưới rốn (cm)</label><input id="mLowWaist" type="number" placeholder="VD: 76" value="${esc(state.user.measurements?.lowWaist || "")}"></div>
               <div class="bm-field"><label for="mHip">5. Vòng mông (cm)</label><input id="mHip" type="number" placeholder="VD: 90" value="${esc(state.user.measurements?.hip || "")}"></div>
               <div class="bm-field"><label for="mThigh">6. Vòng đùi (cm)</label><input id="mThigh" type="number" placeholder="VD: 50" value="${esc(state.user.measurements?.thigh || "")}"></div>
             </div>
@@ -2902,8 +2918,22 @@
 
   document.getElementById("newsletterForm").addEventListener("submit", e => {
     e.preventDefault();
-    const val = document.getElementById("newsletterEmail").value.trim();
-    document.getElementById("newsletterMsg").textContent = `Đã ghi nhận ${val} (bản thử nghiệm).`;
+    const isEn = window.VSSI18n?.getLang() === "en";
+    const msgEl = document.getElementById("newsletterMsg");
+    if (msgEl) {
+      msgEl.innerHTML = isEn
+        ? `<div class="newsletter-msg-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg><span>You're subscribed to the latest VSS LABEL newsletter updates.</span></div>
+           <div class="newsletter-msg-note">Note: Newsletter signup is not a member account yet.</div>
+           <button type="button" class="newsletter-member-link" id="btnNewsletterJoinMember">Join Membership ›</button>`
+        : `<div class="newsletter-msg-ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg><span>Bạn đã đăng ký nhận thông tin mới nhất từ bản tin VSS LABEL.</span></div>
+           <div class="newsletter-msg-note">Lưu ý: Đây là đăng ký nhận bản tin (chưa phải tài khoản thành viên).</div>
+           <button type="button" class="newsletter-member-link" id="btnNewsletterJoinMember">Đăng ký thành viên ›</button>`;
+      document.getElementById("btnNewsletterJoinMember")?.addEventListener("click", () => {
+        renderAccountView();
+        document.querySelector('[data-auth-tab="register"]')?.click();
+        openDialog("authDialog");
+      });
+    }
     e.target.reset();
   });
 
@@ -2923,7 +2953,7 @@
     window.VSSI18n?.apply(document.body);
     const bmImg = document.getElementById("bmGuideImg");
     if (bmImg) {
-      const nextSrc = window.VSSI18n?.getLang() === "en" ? "assets/brand/body-guide-en.png" : "assets/brand/body-guide-vi.png";
+      const nextSrc = window.VSSI18n?.getLang() === "en" ? "assets/brand/body-guide-en.png?v=4.8" : "assets/brand/body-guide-vi.png?v=4.8";
       if (bmImg.getAttribute("src") !== nextSrc) bmImg.setAttribute("src", nextSrc);
     }
   }
