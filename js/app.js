@@ -144,6 +144,13 @@
   // Marquee track (duplicated seamlessly)
   const marqueeEl = document.getElementById("marqueeTrack");
   marqueeEl.innerHTML = Array(8).fill(`<span>${esc(CFG.announcementText)}</span>`).join("");
+  const annBar = marqueeEl.closest(".announcement-bar");
+  if (annBar) {
+    annBar.addEventListener("touchstart", () => annBar.classList.add("is-paused"), { passive: true });
+    const resumeAnn = () => annBar.classList.remove("is-paused");
+    annBar.addEventListener("touchend", resumeAnn, { passive: true });
+    annBar.addEventListener("touchcancel", resumeAnn, { passive: true });
+  }
 
   function updateCounters() {
     const qty = state.cart.reduce((s, i) => s + i.qty, 0);
@@ -425,12 +432,29 @@
       btn.addEventListener("click", e => {
         e.preventDefault();
         e.stopPropagation();
+        if (btn.dataset.confirming === "1") return;
         const [sku, sz] = btn.dataset.quickSizeAdd.split(":");
         const p = getProduct(sku);
         if (!p) return;
         const sel = getCardSel(p);
-        addToCart(p, sel.colorIdx, sz, 1);
-        btn.closest(".card-media")?.classList.remove("quick-size-open");
+        const col = p.colors[sel.colorIdx] || p.colors[0];
+        const media = btn.closest(".card-media");
+        btn.dataset.confirming = "1";
+        const origHtml = btn.innerHTML;
+        btn.classList.add("is-added-check");
+        btn.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>`;
+        if (media) media.classList.add("is-confirming");
+        addToCart(p, sel.colorIdx, sz, 1, true);
+        setTimeout(() => {
+          btn.innerHTML = origHtml;
+          btn.classList.remove("is-added-check");
+          delete btn.dataset.confirming;
+          if (media) {
+            media.classList.remove("is-confirming");
+            media.classList.remove("quick-size-open");
+          }
+          showMiniCartToast(p, col, sz);
+        }, 300);
       });
     });
 
@@ -482,17 +506,23 @@
         <button type="button" id="miniToastOpenCart" style="margin-top:4px;font-size:12px;font-weight:600;color:var(--vss-wine);text-decoration:underline">Xem giỏ hàng ›</button>
       </div>
     `;
-    el.classList.remove("hidden");
+    el.classList.remove("hidden", "is-visible");
+    void el.offsetWidth;
+    requestAnimationFrame(() => el.classList.add("is-visible"));
     document.getElementById("miniToastOpenCart")?.addEventListener("click", () => {
+      el.classList.remove("is-visible");
       el.classList.add("hidden");
       renderCartDrawer();
       openDialog("cartDialog");
     });
     clearTimeout(miniToastTimer);
-    miniToastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    miniToastTimer = setTimeout(() => {
+      el.classList.remove("is-visible");
+      el.classList.add("hidden");
+    }, 3200);
   }
 
-  function addToCart(p, colorIdx, size, qty) {
+  function addToCart(p, colorIdx, size, qty, suppressToast = false) {
     const col = p.colors[colorIdx] || p.colors[0];
     const existing = state.cart.find(i => i.sku === p.sku && i.colorSlug === col.slug && i.size === size);
     if (existing) {
@@ -512,7 +542,7 @@
     writeStore(KEYS.cart, state.cart);
     updateCounters();
     renderCartDrawer();
-    showMiniCartToast(p, col, size);
+    if (!suppressToast) showMiniCartToast(p, col, size);
   }
 
   function calcCartTotals() {
@@ -1280,11 +1310,19 @@
 
   function setupCarousels(railIds, onQuickAddOverride) {
     if (window._vssAutoSlideTimer) clearInterval(window._vssAutoSlideTimer);
-    const hoverMap = {};
+    if (window._vssCarouselAC) {
+      try { window._vssCarouselAC.abort(); } catch {}
+    }
+    const ac = new AbortController();
+    window._vssCarouselAC = ac;
+    const sig = ac.signal;
+    const stateMap = {};
+
     railIds.forEach(id => {
       const rail = document.getElementById(id);
       if (!rail) return;
-      hoverMap[id] = false;
+      const st = { hovering: false, holding: false, manualStopped: false };
+      stateMap[id] = st;
       bindCardEvents(rail);
       rail.querySelectorAll("img, a").forEach(el => el.setAttribute("draggable", "false"));
       if (onQuickAddOverride) {
@@ -1294,34 +1332,70 @@
           clone.addEventListener("click", () => onQuickAddOverride(clone.dataset.quickAdd));
         });
       }
+
+      // Desktop hover pause & mouse drag
       let isDown = false, startX = 0, startScroll = 0, dragged = false;
-      rail.addEventListener("mouseenter", () => { hoverMap[id] = true; });
-      rail.addEventListener("mouseleave", () => { hoverMap[id] = false; });
+      rail.addEventListener("mouseenter", () => { st.hovering = true; }, { signal: sig });
+      rail.addEventListener("mouseleave", () => { st.hovering = false; }, { signal: sig });
       rail.addEventListener("mousedown", e => {
         if (e.button !== 0 || e.target.closest("button, select, input")) return;
-        isDown = true; dragged = false; hoverMap[id] = true;
+        isDown = true; dragged = false; st.holding = true;
         rail.classList.add("is-dragging");
         startX = e.clientX;
         startScroll = rail.scrollLeft;
-      });
+      }, { signal: sig });
       const onMove = e => {
         if (!isDown) return;
         const dx = e.clientX - startX;
-        if (Math.abs(dx) > 4) dragged = true;
+        if (Math.abs(dx) > 6) {
+          dragged = true;
+          st.manualStopped = true;
+        }
         rail.scrollLeft = startScroll - dx * 1.3;
       };
       const onUp = () => {
         if (!isDown) return;
         isDown = false;
+        st.holding = false;
         rail.classList.remove("is-dragging");
       };
-      document.addEventListener("mousemove", onMove);
-      document.addEventListener("mouseup", onUp);
-      rail.addEventListener("click", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+      document.addEventListener("mousemove", onMove, { signal: sig });
+      document.addEventListener("mouseup", onUp, { signal: sig });
+      rail.addEventListener("click", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, { capture: true, signal: sig });
+
+      // Mobile / Touch: holding pauses auto-scroll; releasing without swipe resumes; manual swipe disables auto-scroll cleanly
+      let touchStartX = 0, touchStartScroll = 0;
+      rail.addEventListener("touchstart", e => {
+        st.holding = true;
+        if (e.touches && e.touches[0]) {
+          touchStartX = e.touches[0].clientX;
+          touchStartScroll = rail.scrollLeft;
+        }
+      }, { passive: true, signal: sig });
+      rail.addEventListener("touchmove", e => {
+        if (!e.touches || !e.touches[0]) return;
+        const dx = Math.abs(e.touches[0].clientX - touchStartX);
+        const ds = Math.abs(rail.scrollLeft - touchStartScroll);
+        if (dx > 10 || ds > 8) {
+          st.manualStopped = true;
+        }
+      }, { passive: true, signal: sig });
+      const onTouchDone = () => {
+        st.holding = false;
+      };
+      rail.addEventListener("touchend", onTouchDone, { passive: true, signal: sig });
+      rail.addEventListener("touchcancel", onTouchDone, { passive: true, signal: sig });
+
+      // Trackpad horizontal wheel scroll also counts as manual browsing
+      rail.addEventListener("wheel", e => {
+        if (Math.abs(e.deltaX) > 6) st.manualStopped = true;
+      }, { passive: true, signal: sig });
     });
+
     window._vssAutoSlideTimer = setInterval(() => {
       railIds.forEach(id => {
-        if (hoverMap[id]) return;
+        const st = stateMap[id];
+        if (!st || st.hovering || st.holding || st.manualStopped) return;
         const rail = document.getElementById(id);
         if (!rail || rail.scrollWidth <= rail.clientWidth + 10) return;
         const card = rail.querySelector(".product-card");
@@ -1329,7 +1403,7 @@
         if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 8) rail.scrollTo({ left: 0, behavior: "smooth" });
         else rail.scrollBy({ left: step, behavior: "smooth" });
       });
-    }, 2000);
+    }, 2400);
   }
 
   function renderFullCart() {
@@ -2148,9 +2222,13 @@
       const rawTier = state.user.tier || "Tiêu chuẩn";
       const tierDisplay = rawTier === "Standard" ? "Tiêu chuẩn" : rawTier;
       const voucherCount = Object.keys(CFG.vouchers).length;
-      const hasMissingProfile = !state.user.dob || !state.user.phone;
       const isEnLang = window.VSSI18n?.getLang() === "en";
       const guideImgSrc = isEnLang ? "assets/brand/body-guide-en.png" : "assets/brand/body-guide-vi.png";
+      let isEditingInfo = !state.user.dob || !state.user.phone;
+      let draftGender = state.user.gender || "Nữ";
+
+      const pencilSvg = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1a1.5 1.5 0 0 1 2.1 2.1L5.6 12.3 2.5 13.2l.9-3.1 8.2-8z"/><path d="M10.2 3.5l2.1 2.1"/></svg>`;
+
       accView.innerHTML = `
         <div class="member-panel" data-member-panel="main">
           <div class="member-profile-head">
@@ -2160,14 +2238,7 @@
             </div>
             <span class="member-tier-badge">${esc(tierDisplay)}</span>
           </div>
-          <div class="member-meta-grid">
-            <div class="member-meta-item"><span>Email</span><strong>${esc(state.user.email)}</strong></div>
-            <div class="member-meta-item"><span>Số điện thoại</span>${state.user.phone ? `<strong>${esc(state.user.phone)}</strong>` : `<input id="accPhoneInput" type="tel" placeholder="Nhập SĐT" style="width:100%;padding:5px 8px;border:1px solid var(--vss-border);border-radius:4px;font-size:12.5px">`}</div>
-            <div class="member-meta-item"><span>Giới tính</span><strong>${esc(state.user.gender || "Nữ")}</strong></div>
-            <div class="member-meta-item"><span>Ngày sinh</span>${state.user.dob ? `<strong>${esc(state.user.dob)}</strong>` : `<input id="accDobInput" type="text" inputmode="numeric" maxlength="10" placeholder="Ngày sinh*" autocomplete="bday" style="width:100%;padding:5px 8px;border:1px solid var(--vss-border);border-radius:4px;font-size:12.5px">`}</div>
-            <div class="member-meta-item" style="grid-column:1/-1"><span>Ngày đăng ký thành viên</span><strong>${esc(regDateDisplay)}</strong></div>
-          </div>
-          ${hasMissingProfile ? `<button type="button" class="btn-primary btn-full" id="btnSaveProfileMeta" style="margin-top:12px;padding:10px;font-size:12px">LƯU THÔNG TIN</button>` : ""}
+          <div class="member-info-card" id="memberInfoCard"></div>
           <div class="member-menu-list">
             <button type="button" class="member-menu-row" data-member-open="vouchers">
               <div>
@@ -2215,24 +2286,118 @@
         </div>
       `;
 
-      const showMemberPanel = name => {
-        accView.querySelectorAll("[data-member-panel]").forEach(p => {
-          p.classList.toggle("hidden", p.dataset.memberPanel !== name);
-        });
-      };
-      accView.querySelectorAll("[data-member-open]").forEach(btn => {
-        btn.addEventListener("click", () => showMemberPanel(btn.dataset.memberOpen));
-      });
-      accView.querySelectorAll("[data-member-back]").forEach(btn => {
-        btn.addEventListener("click", () => showMemberPanel("main"));
-      });
+      function renderInfoCard() {
+        const card = document.getElementById("memberInfoCard");
+        if (!card) return;
+        const genderVal = state.user.gender || "Nữ";
+        const dobEditable = !state.user.dob;
+        card.innerHTML = `
+          <div class="member-info-head">
+            <span class="member-info-title">THÔNG TIN</span>
+            <button type="button" class="member-edit-btn ${isEditingInfo ? "is-editing" : ""}" id="btnToggleEditInfo" aria-label="Chỉnh sửa thông tin">
+              ${pencilSvg}
+              <span>${isEditingInfo ? "Đang sửa" : "Chỉnh sửa"}</span>
+            </button>
+          </div>
+          <div class="member-info-rows">
+            <div class="member-info-row">
+              <span class="member-info-key">Email</span>
+              ${isEditingInfo
+                ? `<input id="accEmailInput" class="member-info-input" type="email" value="${esc(state.user.email || "")}" placeholder="Nhập Email của bạn">`
+                : `<span class="member-info-val">${esc(state.user.email || "—")}</span>`}
+            </div>
+            <div class="member-info-row">
+              <span class="member-info-key">Số điện thoại</span>
+              ${isEditingInfo
+                ? `<input id="accPhoneInput" class="member-info-input" type="tel" value="${esc(state.user.phone || "")}" placeholder="Số điện thoại">`
+                : `<span class="member-info-val">${esc(state.user.phone || "—")}</span>`}
+            </div>
+            <div class="member-info-row">
+              <span class="member-info-key">Giới tính</span>
+              ${isEditingInfo
+                ? `<div class="member-gender-pills" role="group" aria-label="Giới tính">
+                     <button type="button" class="member-gender-pill ${draftGender !== "Nam" ? "active" : ""}" data-gender-pick="Nữ">Nữ</button>
+                     <button type="button" class="member-gender-pill ${draftGender === "Nam" ? "active" : ""}" data-gender-pick="Nam">Nam</button>
+                   </div>`
+                : `<span class="member-info-val">${esc(genderVal)}</span>`}
+            </div>
+            <div class="member-info-row">
+              <span class="member-info-key">Ngày sinh</span>
+              ${(isEditingInfo && dobEditable)
+                ? `<input id="accDobInput" class="member-info-input" type="text" inputmode="numeric" maxlength="10" placeholder="Ngày sinh*" autocomplete="bday">`
+                : `<span class="member-info-val ${isEditingInfo ? "is-locked" : ""}">${esc(state.user.dob || "—")}</span>`}
+            </div>
+            <div class="member-info-row">
+              <span class="member-info-key">Thành viên từ</span>
+              <span class="member-info-val ${isEditingInfo ? "is-locked" : ""}">${esc(regDateDisplay)}</span>
+            </div>
+          </div>
+          ${isEditingInfo ? `
+            <div class="member-info-actions">
+              <button type="button" class="member-info-cancel" id="btnCancelProfileMeta">Hủy</button>
+              <button type="button" class="member-info-save" id="btnSaveProfileMeta">LƯU THAY ĐỔI</button>
+            </div>` : ""}
+        `;
 
-      const accDobEl = document.getElementById("accDobInput");
-      if (accDobEl) attachSmartDobInput(accDobEl, "Ngày sinh*");
+        const accDobEl = document.getElementById("accDobInput");
+        if (accDobEl) attachSmartDobInput(accDobEl, "Ngày sinh*");
+
+        document.getElementById("btnToggleEditInfo")?.addEventListener("click", () => {
+          isEditingInfo = !isEditingInfo;
+          draftGender = state.user.gender || "Nữ";
+          renderInfoCard();
+          applyLangToDom();
+        });
+        card.querySelectorAll("[data-gender-pick]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            draftGender = btn.dataset.genderPick;
+            card.querySelectorAll("[data-gender-pick]").forEach(b => b.classList.toggle("active", b === btn));
+          });
+        });
+        document.getElementById("btnCancelProfileMeta")?.addEventListener("click", () => {
+          isEditingInfo = false;
+          draftGender = state.user.gender || "Nữ";
+          renderInfoCard();
+          applyLangToDom();
+        });
+        document.getElementById("btnSaveProfileMeta")?.addEventListener("click", () => {
+          if (!saveProfileMeta()) return;
+          isEditingInfo = false;
+          writeStore(KEYS.user, state.user);
+          writeStore(KEYS.members, state.members);
+          renderInfoCard();
+          applyLangToDom();
+          toast("Đã lưu thông tin thành viên!");
+        });
+      }
 
       function saveProfileMeta() {
-        const dobInput = document.getElementById("accDobInput");
+        const emailInput = document.getElementById("accEmailInput");
         const phoneInput = document.getElementById("accPhoneInput");
+        const dobInput = document.getElementById("accDobInput");
+        const prevEmail = (state.user.email || "").toLowerCase();
+
+        if (emailInput) {
+          const em = emailInput.value.trim();
+          if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+            toast("Vui lòng nhập email hợp lệ.");
+            emailInput.focus();
+            return false;
+          }
+          state.user.email = em;
+        }
+        if (phoneInput) {
+          const ph = phoneInput.value.trim();
+          if (ph && !/^[0-9+\s()-]{8,15}$/.test(ph)) {
+            toast("Số điện thoại chưa hợp lệ.");
+            phoneInput.focus();
+            return false;
+          }
+          if (ph) state.user.phone = ph;
+        }
+        if (isEditingInfo) {
+          state.user.gender = draftGender;
+        }
         if (dobInput && dobInput.value.trim()) {
           const val = dobInput.value.trim();
           const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(val);
@@ -2252,15 +2417,28 @@
           }
           state.user.dob = val;
         }
-        if (phoneInput && phoneInput.value.trim()) state.user.phone = phoneInput.value.trim();
+        const rec = state.members.find(m => (m.email || "").toLowerCase() === prevEmail);
+        if (rec) {
+          rec.email = state.user.email;
+          rec.phone = state.user.phone;
+          rec.gender = state.user.gender;
+          if (state.user.dob) rec.dob = state.user.dob;
+        }
         return true;
       }
 
-      document.getElementById("btnSaveProfileMeta")?.addEventListener("click", () => {
-        if (!saveProfileMeta()) return;
-        writeStore(KEYS.user, state.user);
-        renderAccountView();
-        toast("Đã lưu thông tin thành viên!");
+      renderInfoCard();
+
+      const showMemberPanel = name => {
+        accView.querySelectorAll("[data-member-panel]").forEach(p => {
+          p.classList.toggle("hidden", p.dataset.memberPanel !== name);
+        });
+      };
+      accView.querySelectorAll("[data-member-open]").forEach(btn => {
+        btn.addEventListener("click", () => showMemberPanel(btn.dataset.memberOpen));
+      });
+      accView.querySelectorAll("[data-member-back]").forEach(btn => {
+        btn.addEventListener("click", () => showMemberPanel("main"));
       });
 
       document.getElementById("btnSaveMeasures")?.addEventListener("click", () => {
