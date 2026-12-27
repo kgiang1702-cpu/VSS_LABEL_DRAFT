@@ -2239,7 +2239,7 @@
       const tierDisplay = rawTier === "Standard" ? "Tiêu chuẩn" : rawTier;
       const voucherCount = Object.keys(CFG.vouchers).length;
       const isEnLang = window.VSSI18n?.getLang() === "en";
-      const guideImgSrc = isEnLang ? "assets/brand/body-guide-en.png?v=4.8" : "assets/brand/body-guide-vi.png?v=4.8";
+      const guideImgSrc = isEnLang ? "assets/brand/body-guide-en.png?v=4.9" : "assets/brand/body-guide-vi.png?v=4.9";
       let isEditingInfo = !state.user.dob || !state.user.phone;
       let draftGender = state.user.gender || "Nữ";
 
@@ -2953,7 +2953,7 @@
     window.VSSI18n?.apply(document.body);
     const bmImg = document.getElementById("bmGuideImg");
     if (bmImg) {
-      const nextSrc = window.VSSI18n?.getLang() === "en" ? "assets/brand/body-guide-en.png?v=4.8" : "assets/brand/body-guide-vi.png?v=4.8";
+      const nextSrc = window.VSSI18n?.getLang() === "en" ? "assets/brand/body-guide-en.png?v=4.9" : "assets/brand/body-guide-vi.png?v=4.9";
       if (bmImg.getAttribute("src") !== nextSrc) bmImg.setAttribute("src", nextSrc);
     }
   }
